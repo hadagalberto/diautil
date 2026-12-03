@@ -11,7 +11,7 @@ fast-check property tests, ESLint strict + Prettier, GitHub Actions CI (node 20/
 
 ## Date model
 - Use plain calendar dates, never `Date` timezone math internally: `type PlainDate = { year, month, day }` + helpers; accept `Date` (interpreted in America/Sao_Paulo by default, configurable)
-  and ISO strings `YYYY-MM-DD` at the API boundary. Proleptic Gregorian, valid years 1900–2199. Day-of-week computed arithmetically.
+  and ISO strings `YYYY-MM-DD` at the API boundary. Proleptic Gregorian, valid years 1900–2199 for date arithmetic; holiday data from 1931 (`HOLIDAY_DATA_MIN_YEAR`, Decreto 19.488/1930). Day-of-week computed arithmetically.
 
 ## Holidays
 - **Easter**: Anonymous Gregorian algorithm (Meeus/Jones/Butcher). Tests against a table of known Easter dates (e.g. 2024-03-31, 2025-04-20, 2026-04-05, 2027-03-28, 2030-04-21, 2038-04-25, 1961-04-02, 2100-03-28).

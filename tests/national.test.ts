@@ -275,7 +275,9 @@ describe('SPEC regression cases', () => {
 
 describe('legal sources', () => {
   it('cites a law for every rule', () => {
-    expect(nationalRules).toHaveLength(13);
+    // P1-5: 13 rules from Lei 662/1949 onwards plus 11 rules for 1931–1949
+    // (Decreto 19.488/1930, Decreto 22.647/1933, Lei 108/1935, DL 486/1938, DL 9.908/1946).
+    expect(nationalRules).toHaveLength(24);
     for (const rule of nationalRules) {
       expect(rule.law.length).toBeGreaterThan(0);
       expect(rule.law).toContain('Lei nº');
@@ -286,7 +288,8 @@ describe('legal sources', () => {
   });
 
   it('distinguishes national holidays from ponto facultativo', () => {
-    expect(nationalRules.filter((rule) => rule.type === 'national')).toHaveLength(9);
+    // P1-5: 9 current national rules plus the 11 pre-1949 ones.
+    expect(nationalRules.filter((rule) => rule.type === 'national')).toHaveLength(20);
     expect(nationalRules.filter((rule) => rule.type === 'optional')).toHaveLength(4);
     for (const rule of nationalRules.filter((entry) => entry.type === 'optional')) {
       expect(rule.law).toContain('Ponto facultativo');

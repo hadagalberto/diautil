@@ -23,6 +23,21 @@ explícito é convertido para esse fuso antes de se extrair a data; um datetime 
 hora local nesse fuso. `fromDate`/`toDate` recebem o mesmo fuso como segundo argumento. Dias da
 semana são calculados aritmeticamente (0 = domingo).
 
+A aritmética de datas (`addDays`, `easterSunday`, `dayOfWeek`, ...) cobre 1900–2199. **Os dados de
+feriados começam em 1931** (`HOLIDAY_DATA_MIN_YEAR`), primeiro ano completo sob o Decreto nº
+19.488/1930. Listas anteriores não são modeladas: `holidays()`, `isHoliday()` e todas as APIs de
+dias úteis lançam `RangeError` para anos antes de 1931. De 1931 a 1949 a lista nacional segue as
+normas federais da época (Decreto 19.488/1930, Decreto 22.647/1933, Lei 108/1935, Decreto-Lei
+486/1938); a Lei 662/1949 vale a partir da publicação, em 13/04/1949.
+
+```ts
+import { HOLIDAY_DATA_MIN_YEAR, holidays, toISO } from 'diautil';
+
+HOLIDAY_DATA_MIN_YEAR; // 1931
+holidays(1940).map((h) => toISO(h.date)).length; // 7
+toISO(holidays(1940)[1]!.date); // '1940-04-21'
+```
+
 ```ts
 import { fromISO, plainDate, toISO } from 'diautil';
 

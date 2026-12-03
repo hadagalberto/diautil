@@ -52,6 +52,15 @@ export interface HolidayOptions {
   readonly timeZone?: string;
 }
 
+/**
+ * First year with verified holiday data: 1931, the first full year under
+ * Decreto nº 19.488/1930. Earlier years (Decreto 155-B/1890 and later acts)
+ * are not modelled, so holiday and business-day APIs throw `RangeError` for
+ * them. Pure date arithmetic (`addDays`, `easterSunday`, ...) still covers
+ * `MIN_YEAR`–`MAX_YEAR`.
+ */
+export const HOLIDAY_DATA_MIN_YEAR = 1931;
+
 const DEFAULT_INCLUDE: readonly HolidayType[] = ['national', 'state', 'municipal'];
 const yearCache = new Map<string, Holiday[]>();
 
@@ -147,6 +156,11 @@ function allHolidaysInYear(
 export function holidays(year: number, options: HolidayOptions = {}): Holiday[] {
   if (!isValidYear(year)) {
     throw new RangeError(`year must be an integer between 1900 and 2199, got ${String(year)}`);
+  }
+  if (year < HOLIDAY_DATA_MIN_YEAR) {
+    throw new RangeError(
+      `no verified holiday data before ${String(HOLIDAY_DATA_MIN_YEAR)} (first full year under Decreto nº 19.488/1930), got ${String(year)}`,
+    );
   }
   const city = canonicalCity(options);
   const types = includedTypes(options);

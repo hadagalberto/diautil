@@ -23,6 +23,21 @@ explicit offset is converted to that zone before its calendar date is taken; an 
 is read as wall-clock time in that zone. `fromDate`/`toDate` accept the same zone as a second
 argument. Weekdays are computed arithmetically (0 = Sunday).
 
+Date arithmetic (`addDays`, `easterSunday`, `dayOfWeek`, ...) covers 1900–2199. **Holiday data
+starts in 1931** (`HOLIDAY_DATA_MIN_YEAR`), the first full year under Decreto nº 19.488/1930.
+Earlier holiday lists are not modelled, so `holidays()`, `isHoliday()` and every business-day API
+throw `RangeError` for a year before 1931. From 1931 to 1949 the national list follows the
+federal norms then in force (Decreto 19.488/1930, Decreto 22.647/1933, Lei 108/1935,
+Decreto-Lei 486/1938); Lei 662/1949 applies from its publication on 13/04/1949.
+
+```ts
+import { HOLIDAY_DATA_MIN_YEAR, holidays, toISO } from 'diautil';
+
+HOLIDAY_DATA_MIN_YEAR; // 1931
+holidays(1940).map((h) => toISO(h.date)).length; // 7
+toISO(holidays(1940)[1]!.date); // '1940-04-21'
+```
+
 ```ts
 import { dayOfWeek, fromDate, fromISO, plainDate, toISO } from 'diautil';
 
@@ -114,6 +129,10 @@ instead of being guessed.
 | 15/11 | Proclamação da República   | Lei 662/1949, art. 1º (redação Lei 10.607/2002)   |
 | 20/11 | Zumbi e Consciência Negra  | Lei 14.759/2023 — national from 2024              |
 | 25/12 | Natal                      | Lei 662/1949, art. 1º (redação Lei 10.607/2002)   |
+
+Before Lei 662/1949 (1931–1949) the dates come from Decreto 19.488/1930 (01/01, 01/05, 07/09,
+02/11, 15/11, 25/12), Decreto 22.647/1933 (21/04), Lei 108/1935 (adds 03/05, 16/07 and 12/10 in
+1936–1938) and Decreto-Lei 486/1938, plus the one-off 18/09/1946 (Decreto-Lei 9.908/1946).
 
 Ponto facultativo dates are set by annual federal decree; they are explicitly marked as _not_
 national holidays in the rule metadata.

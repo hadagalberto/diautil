@@ -53,7 +53,200 @@ export const customaryNationalRules: readonly HolidayRule[] = [
   },
 ];
 
+/*
+ * National holidays before Lei 662/1949 (plan item P1-5, option A).
+ *
+ * Federal chain, every text read on Câmara/Planalto (2026-12-03):
+ * - Decreto nº 19.488, de 15/12/1930 (DOU 18/12/1930), art. 1º: 1º/01, 1º/05, 7/09, 2/11, 15/11
+ *   and 25/12. The library starts in 1931: 1930 still ran under the Republic's Decreto 155-B/1890,
+ *   which is not modelled (see HOLIDAY_DATA_MIN_YEAR).
+ * - Decreto nº 22.647, de 17/04/1933 (DOU 18/04/1933): restores 21/04 (first occurrence 1933).
+ * - Lei nº 108, de 29/10/1935 (DOU 05/11/1935), art. 1º: 1º/01, 21/04, 1º/05, 3/05, 16/07, 7/09,
+ *   12/10, 2/11, 15/11, 25/12. New dates 3/05, 16/07 and 12/10 first occur in 1936.
+ * - Decreto-Lei nº 486, de 10/06/1938 (DOU 11/06/1938), art. 1º: 1º/01, 21/04, 1º/05, 7/09,
+ *   2/11, 15/11, 25/12. 3/05/1938 had already passed; 16/07 and 12/10 last occur in 1937.
+ *   https://www2.camara.leg.br/legin/fed/declei/1930-1939/decreto-lei-486-10-junho-1938-349693-publicacaooriginal-1-pe.html
+ * - Decreto-Lei nº 9.908, de 17/09/1946: one-off holiday on 18/09/1946 (promulgation of the
+ *   1946 Constitution).
+ * - Lei nº 662, de 06/04/1949 (DOU 13/04/1949, in force on publication, "revogadas as
+ *   disposições em contrário"), original art. 1º: 1º/01, 1º/05, 7/09, 15/11, 25/12. It drops
+ *   21/04 and 2/11 from 1949 on; 1º/01/1949 was still a holiday under DL 486/1938.
+ */
+const SOURCE_DEC_19488 =
+  'https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-19488-15-dezembro-1930-508040-publicacaooriginal-1-pe.html';
+const SOURCE_DEC_22647 =
+  'https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-22647-17-abril-1933-558774-publicacaooriginal-80337-pe.html';
+const SOURCE_LEI_108 = 'https://www.planalto.gov.br/ccivil_03/leis/1930-1949/l0108.htm';
+const PRE_1949_CHAIN =
+  'Decreto nº 19.488, de 15 de dezembro de 1930, art. 1º; Lei nº 108, de 29 de outubro de 1935, art. 1º; Decreto-Lei nº 486, de 10 de junho de 1938, art. 1º';
+const PRE_1949_NOTE =
+  'Feriado nacional antes da Lei nº 662/1949 (Decreto 19.488/1930, Lei 108/1935, Decreto-Lei 486/1938).';
+
+/** Rules for 1931–1949, before Lei 662/1949 took effect. */
+const pre1949Rules: readonly HolidayRule[] = [
+  {
+    kind: 'fixed',
+    id: 'new-year-1930',
+    namePt: 'Confraternização Universal',
+    nameEn: 'Universal Fraternity Day (New Year)',
+    type: 'national',
+    law: PRE_1949_CHAIN,
+    source: SOURCE_DEC_19488,
+    // 1º/01/1949 came before Lei 662 (DOU 13/04/1949), so DL 486/1938 still applied.
+    since: 1931,
+    until: 1949,
+    month: 1,
+    day: 1,
+    note: PRE_1949_NOTE,
+  },
+  {
+    kind: 'fixed',
+    id: 'tiradentes-1933',
+    namePt: 'Dia de Tiradentes',
+    nameEn: 'Tiradentes Day',
+    type: 'national',
+    law: 'Decreto nº 22.647, de 17 de abril de 1933; Lei nº 108, de 29 de outubro de 1935, art. 1º; Decreto-Lei nº 486, de 10 de junho de 1938, art. 1º',
+    source: SOURCE_DEC_22647,
+    // DOU 18/04/1933, three days before 21/04/1933. Lei 662 (DOU 13/04/1949) left
+    // 21/04 out, so the last occurrence is 1948; Lei 1.266/1950 restored it in 1951.
+    since: 1933,
+    until: 1948,
+    month: 4,
+    day: 21,
+    note: PRE_1949_NOTE,
+  },
+  {
+    kind: 'fixed',
+    id: 'labour-day-1930',
+    namePt: 'Dia do Trabalho',
+    nameEn: 'Labour Day',
+    type: 'national',
+    law: PRE_1949_CHAIN,
+    source: SOURCE_DEC_19488,
+    since: 1931,
+    until: 1948,
+    month: 5,
+    day: 1,
+    note: PRE_1949_NOTE,
+  },
+  {
+    kind: 'fixed',
+    id: 'discovery-of-brazil-1935',
+    namePt: 'Descobrimento do Brasil',
+    nameEn: 'Discovery of Brazil',
+    type: 'national',
+    law: 'Lei nº 108, de 29 de outubro de 1935, art. 1º',
+    source: SOURCE_LEI_108,
+    // Lei 108 published 05/11/1935 → first 1936. DL 486 (DOU 11/06/1938) dropped it
+    // after 3/05/1938 had passed → last 1938.
+    since: 1936,
+    until: 1938,
+    month: 5,
+    day: 3,
+  },
+  {
+    kind: 'fixed',
+    id: 'constitution-1934-1935',
+    namePt: 'Promulgação da Constituição Federal',
+    nameEn: 'Promulgation of the Federal Constitution',
+    type: 'national',
+    law: 'Lei nº 108, de 29 de outubro de 1935, art. 1º',
+    source: SOURCE_LEI_108,
+    // First 1936 (Lei 108 of 1935); DL 486 (DOU 11/06/1938) dropped it before 16/07/1938.
+    since: 1936,
+    until: 1937,
+    month: 7,
+    day: 16,
+  },
+  {
+    kind: 'fixed',
+    id: 'independence-day-1930',
+    namePt: 'Dia da Independência',
+    nameEn: 'Independence Day',
+    type: 'national',
+    law: PRE_1949_CHAIN,
+    source: SOURCE_DEC_19488,
+    since: 1931,
+    until: 1948,
+    month: 9,
+    day: 7,
+    note: PRE_1949_NOTE,
+  },
+  {
+    kind: 'fixed',
+    id: 'constitution-1946',
+    namePt: 'Promulgação da Constituição de 1946',
+    nameEn: 'Promulgation of the 1946 Constitution',
+    type: 'national',
+    law: 'Decreto-Lei nº 9.908, de 17 de setembro de 1946, art. 1º',
+    source: 'https://www.planalto.gov.br/ccivil_03/Decreto-Lei/1937-1946/Del9908.htm',
+    // One-off: "é declarado feriado em todo o território nacional o dia 18 de setembro de 1946".
+    since: 1946,
+    until: 1946,
+    month: 9,
+    day: 18,
+  },
+  {
+    kind: 'fixed',
+    id: 'discovery-of-america-1935',
+    namePt: 'Descobrimento da América',
+    nameEn: 'Discovery of America',
+    type: 'national',
+    law: 'Lei nº 108, de 29 de outubro de 1935, art. 1º',
+    source: SOURCE_LEI_108,
+    // First 1936 (Lei 108 published 05/11/1935); dropped by DL 486/1938 → last 1937.
+    since: 1936,
+    until: 1937,
+    month: 10,
+    day: 12,
+  },
+  {
+    kind: 'fixed',
+    id: 'all-souls-day-1930',
+    namePt: 'Dia de Finados',
+    nameEn: 'All Souls Day',
+    type: 'national',
+    law: PRE_1949_CHAIN,
+    source: SOURCE_DEC_19488,
+    // Lei 662/1949 left 2/11 out → last 1948. National again from 2003 (Lei 10.607/2002).
+    since: 1931,
+    until: 1948,
+    month: 11,
+    day: 2,
+    note: PRE_1949_NOTE,
+  },
+  {
+    kind: 'fixed',
+    id: 'republic-proclamation-day-1930',
+    namePt: 'Proclamação da República',
+    nameEn: 'Proclamation of the Republic',
+    type: 'national',
+    law: PRE_1949_CHAIN,
+    source: SOURCE_DEC_19488,
+    since: 1931,
+    until: 1948,
+    month: 11,
+    day: 15,
+    note: PRE_1949_NOTE,
+  },
+  {
+    kind: 'fixed',
+    id: 'christmas-1930',
+    namePt: 'Natal',
+    nameEn: 'Christmas Day',
+    type: 'national',
+    law: PRE_1949_CHAIN,
+    source: SOURCE_DEC_19488,
+    since: 1931,
+    until: 1948,
+    month: 12,
+    day: 25,
+    note: PRE_1949_NOTE,
+  },
+];
+
 export const nationalRules: readonly HolidayRule[] = [
+  ...pre1949Rules,
   {
     kind: 'fixed',
     id: 'new-year',
