@@ -116,7 +116,7 @@ costumeira, explicitamente rotulada como não legal, para quem quer a lista "do 
 | Nacional                    | 20/11 (desde 2024)                | [Lei 14.759/2023](https://planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm)                                                                                                                                      |
 | Religioso (opção municipal) | Sexta-feira da Paixão             | [Lei 9.093/1995, art. 2º](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm)                                                                                                                                             |
 | Bancário                    | feriados nacionais sem expediente | [Resolução CMN 4.880/2020 via FEBRABAN](https://feriadosbancarios.febraban.org.br)                                                                                                                                          |
-| Bancário                    | Carnaval e Sexta-feira Santa      | [FEBRABAN 2026](https://portal.febraban.org.br/noticia/4413/pt-br/) · [calendário B3](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/) |
+| Bancário                    | Carnaval, Paixão, Corpus Christi  | [FEBRABAN 2026](https://portal.febraban.org.br/noticia/4413/pt-br/) · [calendário B3](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/) |
 | Bancário                    | feriados bancários                | [ANBIMA](https://www.anbima.com.br/feriados/feriados.asp)                                                                                                                                                                   |
 | Boleto                      | vencimento em dia não útil        | [Lei 7.089/1983, art. 1º](http://www.planalto.gov.br/ccivil_03/leis/l7089.htm)                                                                                                                                              |
 | Estadual (SP)               | 09/07                             | [Lei 9.497/1997 (Alesp)](https://www.al.sp.gov.br/legislacao/norma/9458)                                                                                                                                                    |
@@ -160,6 +160,19 @@ na contagem e apenas domingos e feriados (inclusive municipais) são excluídos.
 `quintoDiaUtilSalario` ignora a opção `weekends` e fixa o fim de semana como somente domingo:
 dezembro/2026 resulta em `2026-12-05` para o salário e `2026-12-07` para a contagem seg–sex. Fonte:
 [gov.br/MTE IN nº 2/2021](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/areas-de-atuacao/documentos-pdf/in-2-de-8-denovembro-de-2021.pdf).
+
+O calendário bancário (`calendar: 'bancario'`) acrescenta aos feriados nacionais a Segunda e a
+Terça de Carnaval, a Sexta-feira da Paixão e Corpus Christi (e, antes de 2003, Finados), como nas
+listas de feriados bancários nacionais da ANBIMA e da FEBRABAN. A Quarta-feira de Cinzas continua
+dia útil (agências abrem às 12h).
+
+```ts
+import { isBusinessDay, settlementD1, toISO } from 'diautil';
+
+isBusinessDay('2026-06-04'); // true — Corpus Christi é só ponto facultativo
+isBusinessDay('2026-06-04', { calendar: 'bancario' }); // false — feriado bancário ANBIMA/FEBRABAN
+toISO(settlementD1('2026-06-03')); // '2026-06-05'
+```
 
 `createCalendar` devolve um calendário imutável e em cache. `extraHolidays` e `removeHolidays`
 permitem personalizar o calendário. `boletoDueDateAdjust`, `settlementDate`, `settlementD1` e

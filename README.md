@@ -273,8 +273,20 @@ settlementD1('2026-11-19'); // 2026-11-23 — D+1 interbank business day
 settlementD2('2026-11-19'); // 2026-11-24
 ```
 
-The banking calendar adds Carnaval Monday/Tuesday and Good Friday to the national holidays as
-non-business days for interbank settlement. Sources, deliberate scope and examples are in
+The banking calendar adds Carnaval Monday/Tuesday, Good Friday and Corpus Christi (and, before
+2003, Finados) to the national holidays as non-business days for interbank settlement, matching
+the ANBIMA and FEBRABAN national bank-holiday lists. Ash Wednesday stays a business day (branches
+open at 12h).
+
+```ts
+import { isBusinessDay, settlementD1, toISO } from 'diautil';
+
+isBusinessDay('2026-06-04'); // true — Corpus Christi is only ponto facultativo
+isBusinessDay('2026-06-04', { calendar: 'bancario' }); // false — ANBIMA/FEBRABAN bank holiday
+toISO(settlementD1('2026-06-03')); // '2026-06-05'
+```
+
+Sources, deliberate scope and examples are in
 [`docs/banking-calendar.md`](docs/banking-calendar.md).
 
 ## CLI
