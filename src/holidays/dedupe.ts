@@ -9,9 +9,14 @@
 import { compareDates, toISO } from '../plain-date.js';
 import type { Holiday, HolidayType, AlsoDeclaredBy } from './types.js';
 
-/** Higher number wins. `optional` (ponto facultativo) is always lowest. */
+/**
+ * Higher number wins. `optional` (ponto facultativo) is always lowest. An
+ * election day is a national holiday by law, ranked just below the permanent
+ * national holidays (15/11/2020 was both Republic Day and election day).
+ */
 const PRECEDENCE: Readonly<Record<HolidayType, number>> = {
-  national: 4,
+  national: 5,
+  election: 4,
   state: 3,
   municipal: 2,
   optional: 1,

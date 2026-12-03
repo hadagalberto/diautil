@@ -191,10 +191,100 @@ calendar needs a city to mark it. Banks and clearing houses do not operate on th
 `includeCustomaryNational: true` flag adds a clearly-labelled customary (non-legal) national entry
 for callers who want the everyday list.
 
+### Election days (opt-in)
+
+Lei 4.737/1965 (Código Eleitoral), art. 380 makes election day a national holiday. Since EC
+16/1997 the Constitution fixes the first round on the first Sunday of October and the second round
+on the last Sunday of October (arts. 28, 29, II and 77), every even year from 1998. Election days
+always fall on Sundays, so they never change a business-day count; they are opt-in with
+`include: ['election']`. 2020 uses the dates set by EC 107/2020 (15/11 and 29/11). The second
+round has its own id (`election-second-round`) and a note: it only happens where no candidate won
+an absolute majority.
+
+```ts
+import { holidays, isHoliday, toISO } from 'diautil';
+
+holidays(2026, { include: ['election'] }).map((h) => toISO(h.date)); // ['2026-10-04', '2026-10-25']
+holidays(2025, { include: ['election'] }).length; // 0
+isHoliday('2026-10-04'); // false — not in the default calendar
+isHoliday('2026-10-04', { include: ['national', 'election'] }); // true
+```
+
+### One-off transfers
+
+Some laws move a holiday in a single year. The library ships the transfers whose text was read on
+an official site: São Paulo state moved 9 July 2020 to 25 May 2020 (Lei 17.264/2020), São Paulo
+city brought Corpus Christi and Consciência Negra 2020 forward to 20 and 21 May (Decreto
+59.450/2020), Porto Velho moved 2 October 2020 to 5 January 2021 (Decreto 16.943/2020), and EC
+107/2020 moved the 2020 elections. In that year the rule's own date is not a holiday; the new date
+is, with `law` citing the transfer and `canonicalDate` holding the legal date.
+
+```ts
+import { defineHolidayOverride, findHolidays, isHoliday } from 'diautil';
+
+isHoliday('2020-07-09', { uf: 'SP' }); // false
+isHoliday('2020-05-25', { uf: 'SP' }); // true
+findHolidays('2020-05-25', { uf: 'SP' })[0]!.law; // 'Lei nº 17.264, de 22 de maio de 2020, art. 1º'
+
+// Record a decree of your own: rule id, year of the occurrence, new date, citation.
+defineHolidayOverride({
+  ruleId: 'curitiba-nossa-senhora-luz',
+  year: 2031,
+  date: '2031-09-12',
+  law: 'Decreto municipal nº 0/2031 (exemplo)',
+  source: 'https://example.org/decreto',
+});
+isHoliday('2031-09-08', { city: 'Curitiba' }); // false
+isHoliday('2031-09-12', { city: 'Curitiba' }); // true
+```
+
+### Other municipalities
+
+Only the 27 capitals are built in. Register any other municipality with its 7-digit IBGE code
+(whose first two digits must match `uf`) and its own rules; `city` then accepts the name or the
+code. Rule ids are stamped as `<name-slug>-<id>`. Every rule needs a `law` and an http(s) `source`.
+The values below are illustrative: use your municipality's law and official URL.
+
+```ts
+import { defineMunicipality, isBusinessDay, isHoliday } from 'diautil';
+
+defineMunicipality({
+  ibge: '3599991', // illustrative; 35 = SP
+  name: 'Exemplópolis',
+  uf: 'SP',
+  rules: [
+    {
+      kind: 'fixed',
+      id: 'aniversario',
+      namePt: 'Aniversário da cidade',
+      nameEn: 'City anniversary',
+      law: 'Lei municipal nº 0/2000 (exemplo)',
+      source: 'https://example.org/lei',
+      month: 8,
+      day: 14,
+    },
+    {
+      kind: 'easter',
+      id: 'corpus-christi',
+      namePt: 'Corpus Christi',
+      nameEn: 'Corpus Christi',
+      law: 'Lei municipal nº 0/2000 (exemplo)',
+      source: 'https://example.org/lei',
+      offset: 60,
+    },
+  ],
+});
+
+isHoliday('2026-08-14', { city: 'Exemplópolis' }); // true
+isBusinessDay('2026-06-04', { city: '3599991' }); // false — Corpus Christi
+isHoliday('2026-08-14'); // false — no leak into other calendars
+```
+
 ## Rule engine (custom calendars)
 
-Rules are declarative and reusable: `fixed`, `easter` offset, `nthWeekday`, and `movedToMonday`,
-each with optional `since`/`until` year bounds and a mandatory `law` citation.
+Rules are declarative and reusable: `fixed`, `easter` offset, `nthWeekday`, `movedToMonday` and
+`transferToNextSunday`, each with optional `since`/`until` year bounds, an optional `parity`
+(`'even'`/`'odd'` years) and a mandatory `law` citation.
 
 ```ts
 import { evaluateRule, toISO } from 'diautil';

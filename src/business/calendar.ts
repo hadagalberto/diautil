@@ -19,6 +19,7 @@ import {
   type Weekday,
 } from '../plain-date.js';
 import { canonicalCapital } from '../holidays/geo.js';
+import { definitionsVersion } from '../holidays/registry.js';
 import {
   holidays,
   rulesForOptions,
@@ -230,6 +231,7 @@ function lowerBound(values: readonly number[], target: number): number {
 }
 
 const calendarCache = new Map<string, Calendar>();
+let calendarCacheVersion = 0;
 
 class CalendarImpl implements Calendar {
   readonly options: Readonly<CalendarOptions>;
@@ -237,6 +239,8 @@ class CalendarImpl implements Calendar {
   private readonly timeZone: string;
   private readonly yearCache = new Map<number, YearData>();
   private readonly fullYearCache = new Map<number, number>();
+  /** Definitions version the caches above were built for. */
+  private cacheVersion = definitionsVersion();
 
   constructor(source: CalendarOptions) {
     this.resolved = resolveOptions(source);
@@ -273,7 +277,18 @@ class CalendarImpl implements Calendar {
     return [...kept, ...extra].sort((a, b) => compareDates(a.date, b.date));
   }
 
+  /** Drop cached years when municipalities or overrides were defined since. */
+  private syncDefinitions(): void {
+    const current = definitionsVersion();
+    if (current !== this.cacheVersion) {
+      this.yearCache.clear();
+      this.fullYearCache.clear();
+      this.cacheVersion = current;
+    }
+  }
+
   private yearData(year: number): YearData {
+    this.syncDefinitions();
     const cached = this.yearCache.get(year);
     if (cached !== undefined) {
       return cached;
@@ -317,6 +332,7 @@ class CalendarImpl implements Calendar {
 
   /** Fast count for a whole year: no per-day index is materialised. */
   private businessDaysInFullYear(year: number): number {
+    this.syncDefinitions();
     const cached = this.fullYearCache.get(year);
     if (cached !== undefined) {
       return cached;
@@ -475,6 +491,10 @@ class CalendarImpl implements Calendar {
 
 /** Create (or reuse) an immutable calendar for the given options. */
 export function createCalendar(options: CalendarOptions = {}): Calendar {
+  if (calendarCacheVersion !== definitionsVersion()) {
+    calendarCache.clear();
+    calendarCacheVersion = definitionsVersion();
+  }
   const key = calendarKey(options);
   const cached = calendarCache.get(key);
   if (cached !== undefined) {

@@ -26,6 +26,9 @@ export function ruleAppliesToYear(rule: HolidayRule, year: number): boolean {
   if (rule.until !== undefined && year > rule.until) {
     return false;
   }
+  if (rule.parity !== undefined && (year % 2 === 0) !== (rule.parity === 'even')) {
+    return false;
+  }
   return true;
 }
 

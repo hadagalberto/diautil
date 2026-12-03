@@ -405,3 +405,51 @@ export const nationalRules: readonly HolidayRule[] = /* @__PURE__ */ pre1949Rule
     offset: 60,
   },
 ]);
+
+const ELECTION_LAW =
+  'Lei nº 4.737/1965, art. 380; Constituição Federal, arts. 28, 29, II, e 77 (redação da Emenda Constitucional nº 16/1997)';
+const ELECTION_SOURCE = 'https://www.planalto.gov.br/ccivil_03/leis/l4737compilado.htm';
+
+/**
+ * Election days (plan item P2-8), opt-in with `include: ['election']`.
+ *
+ * Código Eleitoral, Lei 4.737/1965, art. 380: "Será feriado nacional o dia em
+ * que se realizarem eleições de data fixada pela Constituição Federal". Since
+ * EC 16/1997 the Constitution fixes the first round on the first Sunday of
+ * October and the second round on the last Sunday of October (arts. 28, 29, II
+ * and 77), for general elections (1998, 2002, ...) and municipal elections
+ * (2000, 2004, ...): every even year from 1998. Earlier elections (Lei
+ * 1.266/1950, art. 1º, revoked in 2002; pre-1997 constitutional dates) are not
+ * modelled. 2020 was moved to 15/11 and 29/11 by EC 107/2020 (see overrides.ts).
+ */
+export const electionRules: readonly HolidayRule[] = [
+  {
+    kind: 'nthWeekday',
+    id: 'election-first-round',
+    namePt: 'Eleições (primeiro turno)',
+    nameEn: 'Election day (first round)',
+    type: 'election',
+    law: ELECTION_LAW,
+    source: ELECTION_SOURCE,
+    since: 1998,
+    parity: 'even',
+    month: 10,
+    weekday: 0,
+    nth: 1,
+  },
+  {
+    kind: 'nthWeekday',
+    id: 'election-second-round',
+    namePt: 'Eleições (segundo turno)',
+    nameEn: 'Election day (second round)',
+    type: 'election',
+    law: ELECTION_LAW,
+    source: ELECTION_SOURCE,
+    since: 1998,
+    parity: 'even',
+    month: 10,
+    weekday: 0,
+    nth: -1,
+    note: 'Só há segundo turno onde nenhum candidato obteve maioria absoluta (CF, art. 77, § 3º; art. 29, II); o feriado vale onde houver votação.',
+  },
+];

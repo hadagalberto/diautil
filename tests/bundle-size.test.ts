@@ -2,7 +2,7 @@
  * Size budgets (plan item P2-7).
  *
  * Bundles single named imports from the built ESM entry with esbuild, the way
- * an application bundler would, and checks that the state and municipal rule
+ * an application bundler would (minified, UTF-8 output, sizes in bytes), and checks that the state and municipal rule
  * tables are tree-shaken away when they are not needed. The budgets come from
  * the plan, not from the library's current output:
  * - `toISO` ≤ 3 KB minified (≤ 1.5 KB gzip), with no "Lei Municipal" string;
@@ -32,6 +32,9 @@ async function bundle(names: string): Promise<string> {
     minify: true,
     format: 'esm',
     platform: 'browser',
+    // Emit UTF-8 (as Vite does) so the budget counts real bytes; esbuild's default
+    // ASCII output spells every accented character as a 4-byte \xNN escape.
+    charset: 'utf8',
     write: false,
     logLevel: 'silent',
   });
@@ -42,10 +45,12 @@ async function bundle(names: string): Promise<string> {
   return output.text;
 }
 
+const bytes = (code: string): number => Buffer.byteLength(code, 'utf8');
+
 describe('bundle size budgets', () => {
   it('keeps toISO small and free of holiday tables', async () => {
     const code = await bundle('toISO');
-    expect(code.length).toBeLessThanOrEqual(3 * KB);
+    expect(bytes(code)).toBeLessThanOrEqual(3 * KB);
     expect(gzipSync(code).length).toBeLessThanOrEqual(1.5 * KB);
     expect(code).not.toContain('Lei Municipal');
     expect(code).not.toContain('Constitui');
@@ -53,13 +58,13 @@ describe('bundle size budgets', () => {
 
   it('keeps easterSunday within 4 KB', async () => {
     const code = await bundle('easterSunday');
-    expect(code.length).toBeLessThanOrEqual(4 * KB);
+    expect(bytes(code)).toBeLessThanOrEqual(4 * KB);
     expect(code).not.toContain('Lei Municipal');
   });
 
   it('keeps isBusinessDay within 60 KB', async () => {
     const code = await bundle('isBusinessDay');
-    expect(code.length).toBeLessThanOrEqual(60 * KB);
+    expect(bytes(code)).toBeLessThanOrEqual(60 * KB);
   });
 });
 

@@ -235,3 +235,18 @@ were not added because each one needs its own source check.
   municipal rule continuous from 1971; since 2003 the day is a national holiday anyway.
 - Cuiabá 08/12/2004: Lei 4.672 is dated 02/12/2004 and its publication date was not read, so
   2004 may still have been a holiday. The split rule ends in 2003.
+
+## One-off transfers not shipped (item P2-11)
+
+The library ships one-year transfers only when the moving norm was read on an official site (see
+[`src/holidays/overrides.ts`](../src/holidays/overrides.ts)). These candidates were found but not
+read, so they are **not** modelled:
+
+| Place          | Candidate                                                      | Status                                                               |
+| -------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Aracaju        | Lei 5.310, de 21/05/2020: São João (24/06) moved to 25/05/2020 | Seen only on a private law site and in news; São João is not a rule. |
+| Porto Velho    | Decreto 17.221, de 30/03/2021: "Antecipa feriados municipais"  | Ementa only; dates not read.                                         |
+| Rio de Janeiro | 2021 "superferiadão" (anticipated holidays)                    | News only; no norm located.                                          |
+
+Other capitals: no 2020 transfer was found in the official searches made; that is not proof
+that none exists. Use `defineHolidayOverride` to record one.

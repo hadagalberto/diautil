@@ -1,8 +1,11 @@
 import type { PlainDate, Weekday } from '../plain-date.js';
 import type { UF } from './geo.js';
 
-/** Scope of a holiday rule. */
-export type HolidayType = 'national' | 'state' | 'municipal' | 'optional';
+/**
+ * Scope of a holiday rule. `election` (election days, Lei 4.737/1965 art. 380)
+ * is opt-in: it is not part of the default `include`.
+ */
+export type HolidayType = 'national' | 'state' | 'municipal' | 'optional' | 'election';
 
 /** Output language for holiday names. */
 export type Locale = 'pt-BR' | 'en';
@@ -67,6 +70,8 @@ interface RuleMeta {
   readonly since?: number;
   /** Last year in which the rule applies (inclusive). */
   readonly until?: number;
+  /** Restrict the rule to even or odd years (e.g. elections, held in even years). */
+  readonly parity?: 'even' | 'odd';
   readonly note?: string;
 }
 

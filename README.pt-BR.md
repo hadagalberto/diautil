@@ -133,6 +133,79 @@ financeiro (B3/ANBIMA/BCB/FEBRABAN) não opera nessa data em todo o país, entã
 bancário a marca incondicionalmente. A opção `includeCustomaryNational: true` acrescenta uma entrada
 costumeira, explicitamente rotulada como não legal, para quem quer a lista "do dia a dia".
 
+### Dias de eleição (opcional)
+
+O art. 380 da Lei 4.737/1965 (Código Eleitoral) torna feriado nacional o dia das eleições. Desde a
+EC 16/1997 a Constituição fixa o primeiro turno no primeiro domingo de outubro e o segundo turno no
+último domingo de outubro (arts. 28, 29, II e 77), em todo ano par desde 1998. Como caem sempre em
+domingo, não mudam contagens de dias úteis; ficam de fora por padrão e entram com
+`include: ['election']`. Em 2020 valem as datas da EC 107/2020 (15/11 e 29/11). O segundo turno tem
+id próprio (`election-second-round`) e uma nota: só há votação onde ninguém obteve maioria absoluta.
+
+```ts
+import { holidays, isHoliday, toISO } from 'diautil';
+
+holidays(2026, { include: ['election'] }).map((h) => toISO(h.date)); // ['2026-10-04', '2026-10-25']
+isHoliday('2026-10-04'); // false — fora do calendário padrão
+```
+
+### Transferências de um único ano
+
+Algumas normas mudam a data de um feriado em um único ano. A biblioteca inclui as que tiveram o
+texto lido em fonte oficial: SP (Lei 17.264/2020: 9 de julho de 2020 em 25 de maio), São Paulo
+capital (Decreto 59.450/2020: Corpus Christi e Consciência Negra de 2020 em 20 e 21 de maio), Porto
+Velho (Decreto 16.943/2020: 2 de outubro de 2020 em 5 de janeiro de 2021) e as eleições de 2020 (EC
+107/2020). `defineHolidayOverride` registra decretos próprios.
+
+```ts
+import { defineHolidayOverride, isHoliday } from 'diautil';
+
+isHoliday('2020-07-09', { uf: 'SP' }); // false
+isHoliday('2020-05-25', { uf: 'SP' }); // true
+
+defineHolidayOverride({
+  ruleId: 'recife-carmo',
+  year: 2032,
+  date: '2032-07-19',
+  law: 'Decreto municipal nº 0/2032 (exemplo)',
+  source: 'https://example.org/decreto',
+});
+isHoliday('2032-07-16', { city: 'Recife' }); // false
+isHoliday('2032-07-19', { city: 'Recife' }); // true
+```
+
+### Outros municípios
+
+Só as 27 capitais vêm prontas. Registre outro município com o código IBGE de 7 dígitos (os dois
+primeiros devem corresponder à `uf`) e suas regras; `city` passa a aceitar o nome ou o código. Os
+ids viram `<nome>-<id>`. Toda regra exige `law` e `source` http(s). Os valores abaixo são
+ilustrativos.
+
+```ts
+import { defineMunicipality, isHoliday } from 'diautil';
+
+defineMunicipality({
+  ibge: '4399991', // ilustrativo; 43 = RS
+  name: 'Exemplândia',
+  uf: 'RS',
+  rules: [
+    {
+      kind: 'fixed',
+      id: 'aniversario',
+      namePt: 'Aniversário da cidade',
+      nameEn: 'City anniversary',
+      law: 'Lei municipal nº 0/2000 (exemplo)',
+      source: 'https://example.org/lei',
+      month: 5,
+      day: 12,
+    },
+  ],
+});
+
+isHoliday('2026-05-12', { city: 'Exemplândia' }); // true
+isHoliday('2026-05-12', { city: '4399991' }); // true
+```
+
 ## Tabela de fontes
 
 | Escopo                      | Feriado / regra                   | Fonte oficial                                                                                                                                                                                                               |

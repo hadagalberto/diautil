@@ -42,8 +42,12 @@ describe('geographic registry', () => {
 
 describe('scope filters', () => {
   it('keeps the national-only default when no scope is selected', () => {
+    // P2-8: the opt-in election rules are part of every rule set; the default
+    // `include` filters them out, so holidays(2026) still has nine entries.
     expect(
-      rulesForOptions().every((rule) => rule.type === 'national' || rule.type === 'optional'),
+      rulesForOptions().every(
+        (rule) => rule.type === 'national' || rule.type === 'optional' || rule.type === 'election',
+      ),
     ).toBe(true);
     expect(holidays(2026)).toHaveLength(9);
   });

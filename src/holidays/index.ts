@@ -12,6 +12,7 @@
 import {
   assertTimeZone,
   compareDates,
+  toISO,
   DEFAULT_TIME_ZONE,
   fromDate,
   fromISO,
@@ -23,8 +24,15 @@ import {
 import { deduplicateHolidays } from './dedupe.js';
 import { canonicalCapital, isUF, ufOfCapital, type UF } from './geo.js';
 import { municipalRulesByCapital } from './municipal.js';
-import { customaryNationalRules, nationalRules } from './national.js';
-import { evaluateRules } from './rules.js';
+import { customaryNationalRules, electionRules, nationalRules } from './national.js';
+import { builtInOverrides } from './overrides.js';
+import {
+  definitionsVersion,
+  findMunicipality,
+  userHolidayOverrides,
+  type ResolvedOverride,
+} from './registry.js';
+import { evaluateRule, evaluateRules } from './rules.js';
 import { stateRulesByUF } from './state.js';
 import type { Holiday, HolidayRule, HolidayType, Locale } from './types.js';
 
@@ -34,7 +42,11 @@ export type DateInput = PlainDate | string | Date;
 export interface HolidayOptions {
   /** Federative unit whose state holidays are added to the calendar. */
   readonly uf?: UF;
-  /** Canonical capital name whose municipal holidays are added to the calendar. */
+  /**
+   * Municipality whose holidays are added to the calendar: one of the 27
+   * capitals (by name), or a municipality registered with `defineMunicipality`
+   * (by name or 7-digit IBGE code).
+   */
   readonly city?: string;
   /** Holiday types to consider. Defaults to `['national', 'state', 'municipal']`. */
   readonly include?: readonly HolidayType[];
@@ -63,6 +75,7 @@ export const HOLIDAY_DATA_MIN_YEAR = 1931;
 
 const DEFAULT_INCLUDE: readonly HolidayType[] = ['national', 'state', 'municipal'];
 const yearCache = new Map<string, Holiday[]>();
+let yearCacheVersion = 0;
 
 /** Time zone configured for an options object, or the library default. */
 function timeZoneOf(options: HolidayOptions): string {
@@ -87,8 +100,30 @@ function includedTypes(options: HolidayOptions): ReadonlySet<HolidayType> {
   return new Set<HolidayType>(options.include ?? DEFAULT_INCLUDE);
 }
 
-/** Validate scope options and return the canonical capital name, if any. */
-function canonicalCity(options: HolidayOptions): string | undefined {
+/** A resolved `city` option: a built-in capital or a registered municipality. */
+interface ResolvedCity {
+  readonly name: string;
+  readonly uf: UF;
+  readonly rules: readonly HolidayRule[];
+}
+
+function resolveCity(city: string): ResolvedCity {
+  const capital = canonicalCapital(city);
+  const capitalUf = capital === undefined ? undefined : ufOfCapital(capital);
+  if (capital !== undefined && capitalUf !== undefined) {
+    return { name: capital, uf: capitalUf, rules: municipalRulesByCapital[capital] ?? [] };
+  }
+  const registered = findMunicipality(city);
+  if (registered !== undefined) {
+    return registered;
+  }
+  throw new RangeError(
+    `unknown capital city: ${city}. Only the 27 state capitals are built in; register other municipalities with defineMunicipality({ ibge, name, uf, rules }).`,
+  );
+}
+
+/** Validate scope options and return the resolved city, if any. */
+function canonicalCity(options: HolidayOptions): ResolvedCity | undefined {
   if (options.uf !== undefined && !isUF(options.uf)) {
     throw new RangeError(`unknown UF: ${String(options.uf)}`);
   }
@@ -98,19 +133,11 @@ function canonicalCity(options: HolidayOptions): string | undefined {
   if (options.city === undefined) {
     return undefined;
   }
-  const city = canonicalCapital(options.city);
-  if (city === undefined) {
-    throw new RangeError(`unknown capital city: ${options.city}`);
-  }
-  // A capital is the seat of exactly one UF. Mixing scopes would silently
+  const city = resolveCity(options.city);
+  // A municipality belongs to exactly one UF. Mixing scopes would silently
   // combine, e.g., RJ state rules with São Paulo municipal rules.
-  if (options.uf !== undefined) {
-    const cityUf = ufOfCapital(city);
-    if (cityUf !== options.uf) {
-      throw new RangeError(
-        `capital city ${city} belongs to UF ${String(cityUf)}, not ${options.uf}`,
-      );
-    }
+  if (options.uf !== undefined && city.uf !== options.uf) {
+    throw new RangeError(`city ${city.name} belongs to UF ${city.uf}, not ${options.uf}`);
   }
   return city;
 }
@@ -118,7 +145,7 @@ function canonicalCity(options: HolidayOptions): string | undefined {
 /** Rule set selected by the scope options, before the type filter is applied. */
 export function rulesForOptions(options: HolidayOptions = {}): HolidayRule[] {
   const city = canonicalCity(options);
-  const rules: HolidayRule[] = [...nationalRules];
+  const rules: HolidayRule[] = [...nationalRules, ...electionRules];
   if (options.includeCustomaryNational === true) {
     rules.push(...customaryNationalRules);
   }
@@ -126,28 +153,74 @@ export function rulesForOptions(options: HolidayOptions = {}): HolidayRule[] {
     rules.push(...stateRulesByUF[options.uf]);
   }
   if (city !== undefined) {
-    rules.push(...(municipalRulesByCapital[city] ?? []));
+    rules.push(...city.rules);
   }
   return rules;
 }
 
-function cacheKey(year: number, options: HolidayOptions, city: string | undefined): string {
+function cacheKey(year: number, options: HolidayOptions, city: ResolvedCity | undefined): string {
   const include = options.include === undefined ? '' : [...options.include].sort().join(',');
   const customary = options.includeCustomaryNational === true ? 'customary' : '';
-  return `${year}|${options.uf ?? ''}|${city ?? ''}|${include}|${customary}|${timeZoneOf(options)}`;
+  return `${year}|${options.uf ?? ''}|${city?.name ?? ''}|${include}|${customary}|${timeZoneOf(options)}`;
+}
+
+/** Apply one-year transfers: drop the moved occurrences and add them on their new dates. */
+function applyOverrides(
+  evaluated: readonly Holiday[],
+  rules: readonly HolidayRule[],
+  year: number,
+): Holiday[] {
+  const byId = new Map(rules.map((rule) => [rule.id, rule]));
+  const overrides: ResolvedOverride[] = [...builtInOverrides, ...userHolidayOverrides()].filter(
+    (override) => byId.has(override.ruleId),
+  );
+  if (overrides.length === 0) {
+    return [...evaluated];
+  }
+  const movedAway = new Set(
+    overrides.filter((override) => override.year === year).map((override) => override.ruleId),
+  );
+  const result = evaluated.filter((holiday) => !movedAway.has(holiday.id));
+  for (const override of overrides) {
+    const rule = byId.get(override.ruleId);
+    if (rule === undefined || override.date.year !== year) {
+      continue;
+    }
+    const original = evaluateRule(rule, override.year);
+    if (original === undefined) {
+      continue;
+    }
+    const day = toISO(original.canonicalDate ?? original.date);
+    result.push({
+      ...original,
+      date: override.date,
+      canonicalDate: original.canonicalDate ?? original.date,
+      law: override.law,
+      source: override.source,
+      note:
+        override.note ??
+        `Transferido excepcionalmente de ${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}; regra permanente: ${rule.law}.`,
+    });
+  }
+  return result.sort((a, b) => compareDates(a.date, b.date));
 }
 
 function allHolidaysInYear(
   year: number,
   options: HolidayOptions,
-  city: string | undefined,
+  city: ResolvedCity | undefined,
 ): Holiday[] {
+  if (yearCacheVersion !== definitionsVersion()) {
+    yearCache.clear();
+    yearCacheVersion = definitionsVersion();
+  }
   const key = cacheKey(year, options, city);
   const cached = yearCache.get(key);
   if (cached !== undefined) {
     return cached;
   }
-  const evaluated = evaluateRules(rulesForOptions(options), year);
+  const rules = rulesForOptions(options);
+  const evaluated = applyOverrides(evaluateRules(rules, year), rules, year);
   yearCache.set(key, evaluated);
   return evaluated;
 }
