@@ -4,6 +4,14 @@
   "description": "Brazilian holidays and business-day calendar for TypeScript/JavaScript, with legal sources for every rule.",
   "license": "MIT",
   "author": "Hadagalberto Junior",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hadagalberto/diautil.git"
+  },
+  "homepage": "https://github.com/hadagalberto/diautil#readme",
+  "bugs": {
+    "url": "https://github.com/hadagalberto/diautil/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -16,8 +24,7 @@
     "README.pt-BR.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
-    "docs/banking-calendar.md",
-    "docs/unverified.md"
+    "docs/banking-calendar.md"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
