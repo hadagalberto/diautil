@@ -50,6 +50,26 @@ holidays(2026, { includeCustomaryNational: true }); // adds 2026-04-03
 
 The optional rule is explicitly labelled as customary (not legal) and cites Lei 9.093/1995.
 
+## B3 calendar (`calendar: 'b3'`)
+
+The B3 exchange calendar is the banking calendar plus two exchange-only closures. Both are listed
+on the [B3 holiday page](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/),
+read on 2026-12-03 for the years 2022 to 2027:
+
+- 24/12, Véspera de Natal: "Não haverá negociação nos mercados de renda variável".
+- The last business day of the year: "Expediente interno nas instituições bancárias (sem sessão
+  de negociação na B3)". It is 31/12, or the Friday before when 31/12 falls on a weekend
+  (30/12/2022 and 29/12/2023 on the same page).
+
+Ash Wednesday is listed with trading from 13h, so it stays a business day. B3 trades on São Paulo
+city and state holidays from 2022 (25/01/2023, 25/01/2024, 09/07/2024 and 20/11/2023 are listed
+with trading), so the `b3` calendar rejects `uf` and `city`. In 2021 the same page lists no equity
+trading on 25/01 and 09/07, so the calendar starts in 2022 (`B3_CALENDAR_MIN_YEAR`) instead of
+guessing which São Paulo holidays closed the exchange in earlier years.
+
+`businessDays252(from, to)` counts business days of the banking calendar in the half-open interval
+`[from, to)`, the ANBIMA count used for DI/CDI accrual on a 252-day basis.
+
 ## Sources (checked, not invented)
 
 | Rule                                                                                                      | Citation                                                                                                                                                                                                                                                                                                                                         |

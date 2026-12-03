@@ -28,7 +28,7 @@ import {
   type HolidayOptions,
 } from '../holidays/index.js';
 import type { Holiday } from '../holidays/types.js';
-import { bankingHolidays } from './banking.js';
+import { assertNoB3Scope, b3Holidays, bankingHolidays } from './banking.js';
 import type {
   AddBusinessDaysOptions,
   BusinessDayOptions,
@@ -108,8 +108,16 @@ function customHoliday(entry: ExtraHoliday, timeZone: string): Holiday {
 
 function validateOptions(options: CalendarOptions): void {
   const calendar: string | undefined = options.calendar;
-  if (calendar !== undefined && calendar !== 'civil' && calendar !== 'bancario') {
+  if (
+    calendar !== undefined &&
+    calendar !== 'civil' &&
+    calendar !== 'bancario' &&
+    calendar !== 'b3'
+  ) {
     throw new RangeError(`unknown calendar: ${calendar}`);
+  }
+  if (calendar === 'b3') {
+    assertNoB3Scope(options);
   }
   if (options.weekends !== undefined) {
     for (const weekday of options.weekends) {
@@ -266,10 +274,14 @@ class CalendarImpl implements Calendar {
   }
 
   private holidaysForYear(year: number): Holiday[] {
+    const kind = this.resolved.kind;
+    const options = this.resolved.holidayOptions;
     const base =
-      this.resolved.kind === 'bancario'
-        ? bankingHolidays(year, this.resolved.holidayOptions)
-        : holidays(year, this.resolved.holidayOptions);
+      kind === 'b3'
+        ? b3Holidays(year, options)
+        : kind === 'bancario'
+          ? bankingHolidays(year, options)
+          : holidays(year, options);
     const kept = base.filter((holiday) => !this.resolved.removed.has(toISO(holiday.date)));
     const extra = this.resolved.extra.filter(
       (holiday) => holiday.date.year === year && !this.resolved.removed.has(toISO(holiday.date)),
@@ -534,6 +546,26 @@ export function businessDaysBetween(
     b,
     options.inclusive === undefined ? {} : { inclusive: options.inclusive },
   );
+}
+
+/**
+ * ANBIMA "dias úteis" count used for DI/CDI accrual on a 252-day basis: the
+ * business days of the banking calendar in the half-open interval `[from, to)`.
+ * The start date counts when it is a business day; the end date never counts.
+ * Reversed dates give a negative count.
+ */
+export function businessDays252(from: DateInput, to: DateInput): number {
+  const calendar = createCalendar({ calendar: 'bancario' });
+  const start = toPlainDate(from);
+  const end = toPlainDate(to);
+  const order = compareDates(start, end);
+  if (order === 0) {
+    return 0;
+  }
+  const open = calendar.businessDaysBetween(start, end);
+  return order < 0
+    ? open + (calendar.isBusinessDay(start) ? 1 : 0)
+    : open - (calendar.isBusinessDay(end) ? 1 : 0);
 }
 
 /** First business day strictly after `date`. */

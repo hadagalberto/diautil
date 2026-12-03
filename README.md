@@ -410,12 +410,36 @@ toISO(settlementD1('2026-06-03')); // '2026-06-05'
 Sources, deliberate scope and examples are in
 [`docs/banking-calendar.md`](docs/banking-calendar.md).
 
+### B3 calendar and the 252-day count
+
+`calendar: 'b3'` is the banking calendar plus the two closures that only the exchange has, as
+listed on the [B3 holiday page](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/):
+24/12 and the last business day of the year (31/12, or the Friday before when 31/12 falls on a
+weekend). B3 trades on São Paulo city and state holidays, so the `b3` calendar rejects `uf` and
+`city`. It starts in 2022 (`B3_CALENDAR_MIN_YEAR`): until 2021 B3 also closed on São Paulo
+holidays, which is not modelled.
+
+`businessDays252(from, to)` counts the business days of the banking calendar in `[from, to)`, the
+ANBIMA count used for DI/CDI accrual on a 252-day basis.
+
+```ts
+import { businessDays252, isBusinessDay } from 'diautil';
+
+isBusinessDay('2026-12-24', { calendar: 'b3' }); // false — no B3 trading session
+isBusinessDay('2026-12-24', { calendar: 'bancario' }); // true
+isBusinessDay('2023-12-29', { calendar: 'b3' }); // false — last business day of 2023
+isBusinessDay('2026-02-18', { calendar: 'b3' }); // true — Ash Wednesday, trading from 13h
+businessDays252('2026-01-01', '2027-01-01'); // 249
+businessDays252('2026-06-01', '2026-06-08'); // 4 — Corpus Christi (04/06) is excluded
+```
+
 ## CLI
 
 ```sh
 diautil feriados 2026 --uf SP --cidade "São Paulo" --json
 diautil util 2026-11-20 --uf RJ
 diautil soma 2026-11-19 10 --calendario bancario
+diautil util 2026-12-31 --calendario b3
 diautil entre 2026-01-01 2026-12-31 --uf MG
 diautil quinto-dia-util 2026-12
 diautil feriados 2026 --customarios --json

@@ -5,6 +5,7 @@ export {
   QUINTO_DIA_SALARIO_LAW,
   QUINTO_DIA_SALARIO_SOURCE,
   addBusinessDays,
+  businessDays252,
   businessDaysBetween,
   calendarHolidays,
   createCalendar,

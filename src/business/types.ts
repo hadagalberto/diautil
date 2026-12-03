@@ -6,8 +6,12 @@ import type { PlainDate, Weekday } from '../plain-date.js';
 import type { DateInput, HolidayOptions } from '../holidays/index.js';
 import type { Holiday } from '../holidays/types.js';
 
-/** Calendar flavour. `bancario` adds the FEBRABAN/BCB interbank non-business days. */
-export type CalendarKind = 'civil' | 'bancario';
+/**
+ * Calendar flavour. `bancario` adds the FEBRABAN/BCB interbank non-business days;
+ * `b3` adds the B3 exchange closures (24/12 and the last business day of the year)
+ * to `bancario`.
+ */
+export type CalendarKind = 'civil' | 'bancario' | 'b3';
 
 /** What to do with a non-business date when no days are added. */
 export type Roll = 'forward' | 'backward';
@@ -24,7 +28,7 @@ export interface CustomHoliday {
 export type ExtraHoliday = DateInput | CustomHoliday;
 
 export interface CalendarOptions extends HolidayOptions {
-  /** Selects the civil or the banking calendar. Defaults to `civil`. */
+  /** Selects the civil, banking or B3 calendar. Defaults to `civil`. */
   readonly calendar?: CalendarKind;
   /** Weekdays treated as weekend. Defaults to Saturday and Sunday. */
   readonly weekends?: readonly Weekday[];

@@ -27,7 +27,7 @@
  *   Wednesday opens at 12h and stays a business day):
  *   https://portal.febraban.org.br/noticia/4413/pt-br/
  */
-import { addDays, plainDate, toISO, type PlainDate } from '../plain-date.js';
+import { addDays, dayOfWeek, plainDate, toISO, type PlainDate } from '../plain-date.js';
 import { easterSunday } from '../easter.js';
 import { deduplicateHolidays, withAlsoDeclaredBy } from '../holidays/dedupe.js';
 import { holidays, type HolidayOptions } from '../holidays/index.js';
@@ -173,4 +173,83 @@ export function bankingHolidays(year: number, options: HolidayOptions = {}): Hol
     withAlsoDeclaredBy(holiday, replaced.get(toISO(holiday.date)) ?? []),
   );
   return deduplicateHolidays([...base, ...banking]);
+}
+
+/**
+ * First year of the B3 calendar. Until 2021 B3 also closed on São Paulo city
+ * and state holidays (the B3 page lists no equity trading on 25/01/2021 and
+ * 09/07/2021); from 2022 it trades on them (25/01/2023, 25/01/2024, 09/07/2024
+ * and 20/11/2023 are listed with trading). Only the 2022+ practice is modelled.
+ */
+export const B3_CALENDAR_MIN_YEAR = 2022;
+
+/** Reject `uf`/`city` for the B3 calendar: B3 trades on state and city holidays. */
+export function assertNoB3Scope(options: HolidayOptions): void {
+  if (options.uf !== undefined || options.city !== undefined) {
+    throw new RangeError('the b3 calendar is national: B3 trades on state and city holidays');
+  }
+}
+
+function b3Closure(
+  date: PlainDate,
+  id: string,
+  namePt: string,
+  nameEn: string,
+  quote: string,
+): Holiday {
+  return {
+    id,
+    date,
+    namePt,
+    nameEn,
+    type: 'optional',
+    law: `B3 — Calendário de negociação: "${quote}"`,
+    source: BANKING_GOOD_FRIDAY_SOURCE,
+  };
+}
+
+/**
+ * Holidays of the B3 exchange calendar for `year`: the banking calendar plus the
+ * two B3-only closures listed on the B3 holiday page (read 2026-12-03, years
+ * 2022–2027): 24/12 (Véspera de Natal) and the last business day of the year
+ * (31/12, or the Friday before when 31/12 falls on a weekend: 30/12/2022,
+ * 29/12/2023). Ash Wednesday opens at 13h and stays a business day.
+ *
+ * Throws for years before {@link B3_CALENDAR_MIN_YEAR} and for a `uf`/`city`
+ * scope.
+ */
+export function b3Holidays(year: number, options: HolidayOptions = {}): Holiday[] {
+  assertNoB3Scope(options);
+  if (year < B3_CALENDAR_MIN_YEAR) {
+    throw new RangeError(
+      `the b3 calendar starts in ${String(B3_CALENDAR_MIN_YEAR)}; B3 closed on São Paulo holidays before that`,
+    );
+  }
+  const base = bankingHolidays(year, options);
+  const christmasEve = plainDate(year, 12, 24);
+  const closed = new Set<string>([
+    ...base.map((holiday) => toISO(holiday.date)),
+    toISO(christmasEve),
+  ]);
+  let last = plainDate(year, 12, 31);
+  while (dayOfWeek(last) % 6 === 0 || closed.has(toISO(last))) {
+    last = addDays(last, -1);
+  }
+  return deduplicateHolidays([
+    ...base,
+    b3Closure(
+      christmasEve,
+      'b3-christmas-eve',
+      'Véspera de Natal (sem pregão na B3)',
+      'Christmas Eve (no B3 trading)',
+      'Não haverá negociação nos mercados de renda variável',
+    ),
+    b3Closure(
+      last,
+      'b3-last-business-day',
+      'Último dia útil do ano (sem pregão na B3)',
+      'Last business day of the year (no B3 trading)',
+      'Expediente interno nas instituições bancárias (sem sessão de negociação na B3)',
+    ),
+  ]);
 }

@@ -279,12 +279,34 @@ permitem personalizar o calendário. `boletoDueDateAdjust`, `settlementDate`, `s
 `settlementD2` usam o calendário bancário por padrão. Detalhes em
 [`docs/banking-calendar.md`](docs/banking-calendar.md).
 
+### Calendário da B3 e contagem 252
+
+`calendar: 'b3'` é o calendário bancário mais os dois fechamentos exclusivos da bolsa, conforme a
+[página de feriados da B3](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/):
+24/12 e o último dia útil do ano (31/12, ou a sexta-feira anterior quando 31/12 cai no fim de
+semana). A B3 opera nos feriados estaduais e municipais de São Paulo, por isso o calendário `b3`
+rejeita `uf` e `city`. Ele começa em 2022 (`B3_CALENDAR_MIN_YEAR`): até 2021 a B3 também fechava
+nos feriados de São Paulo, o que não é modelado.
+
+`businessDays252(from, to)` conta os dias úteis do calendário bancário em `[from, to)`, a contagem
+ANBIMA usada no acúmulo de DI/CDI em base 252.
+
+```ts
+import { businessDays252, isBusinessDay } from 'diautil';
+
+isBusinessDay('2026-12-24', { calendar: 'b3' }); // false — sem pregão na B3
+isBusinessDay('2026-12-31', { calendar: 'b3' }); // false — último dia útil do ano
+isBusinessDay('2026-12-31', { calendar: 'bancario' }); // true
+businessDays252('2026-01-01', '2027-01-01'); // 249
+```
+
 ## CLI `diautil`
 
 ```sh
 diautil feriados 2026 --uf SP --cidade "São Paulo" --json
 diautil util 2026-11-20 --uf RJ
 diautil soma 2026-11-19 10 --calendario bancario
+diautil util 2026-12-31 --calendario b3
 diautil entre 2026-01-01 2026-12-31 --uf MG
 diautil quinto-dia-util 2026-12
 diautil feriados 2026 --customarios --json

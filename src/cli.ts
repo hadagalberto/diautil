@@ -27,8 +27,8 @@ const HELP = `diautil ${VERSION} — feriados e calendário brasileiro
 
 Uso:
   diautil feriados <ano> [--uf UF] [--cidade NOME] [--customarios] [--timezone ZONA] [--json]
-  diautil util <data> [--uf UF] [--cidade NOME] [--calendario civil|bancario] [--timezone ZONA] [--json]
-  diautil soma <data> <n> [--calendario civil|bancario] [--timezone ZONA] [--json]
+  diautil util <data> [--uf UF] [--cidade NOME] [--calendario civil|bancario|b3] [--timezone ZONA] [--json]
+  diautil soma <data> <n> [--calendario civil|bancario|b3] [--timezone ZONA] [--json]
   diautil entre <inicio> <fim> [--uf UF] [--cidade NOME] [--inclusive] [--timezone ZONA] [--json]
   diautil quinto-dia-util <YYYY-MM> [--uf UF] [--cidade NOME] [--timezone ZONA] [--json]
   diautil --version
@@ -36,7 +36,7 @@ Uso:
 Opções:
   --uf UF          sigla da unidade federativa (ex.: SP, RJ, MG)
   --cidade NOME    capital cujos feriados municipais entram no calendário
-  --calendario T   calendário: civil (padrão) ou bancario
+  --calendario T   calendário: civil (padrão), bancario ou b3
   --inclusive      conta as duas datas em "entre"
   --customarios    inclui a Sexta-feira da Paixão como feriado nacional costumeiro
   --timezone ZONA  fuso IANA para datas ISO com hora/offset (padrão: America/Sao_Paulo)
@@ -116,7 +116,7 @@ function readCalendarKind(flags: ReadonlyMap<string, string | true>): CalendarKi
   if (raw === undefined) {
     return 'civil';
   }
-  if (raw === 'civil' || raw === 'bancario') {
+  if (raw === 'civil' || raw === 'bancario' || raw === 'b3') {
     return raw;
   }
   throw new RangeError(`calendário desconhecido: ${String(raw)}`);

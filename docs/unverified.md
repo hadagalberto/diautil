@@ -250,3 +250,9 @@ read, so they are **not** modelled:
 
 Other capitals: no 2020 transfer was found in the official searches made; that is not proof
 that none exists. Use `defineHolidayOverride` to record one.
+
+## B3 calendar before 2022 (item P2-10)
+
+The `b3` calendar throws for years before 2022. The B3 holiday page read on 2026-12-03 lists no
+equity trading on 25/01/2021 and 09/07/2021 (São Paulo holidays), but trading on those dates from 2022. No official B3 list for 2020 or earlier was read, so the exchange's closures in those years
+are not modelled.
