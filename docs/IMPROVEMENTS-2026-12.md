@@ -42,8 +42,9 @@ before 2022 throw `RangeError` instead of guessing the exchange's closures.
 - The dated `## [0.1.0]` CHANGELOG entry was not added, because no release plan exists. The
   "does not publish to npm" sentence now points to the install-from-source instructions.
 - `npm audit --audit-level=critical` exits 0. One low advisory remains: esbuild's development
-  server on Windows (GHSA-g7r4-m6w7-qqqr). The build does not use that server, and the fix is a
-  breaking esbuild release that tsup does not support yet.
+  server on Windows (GHSA-g7r4-m6w7-qqqr). The build does not use that server. npm audit flags
+  the fix (esbuild 0.28) as a breaking change, and tsup 8.5 depends on esbuild ^0.27; moving to
+  esbuild 0.28 needs tsup 9, a major upgrade that was not done.
 - vitest was upgraded to 4.1, not 5, because vitest 5 requires Node 22 and the package supports
   Node 20.
 
@@ -73,6 +74,11 @@ before 2022 throw `RangeError` instead of guessing the exchange's closures.
 - **P2-11, unread transfers.** Only transfers whose decree text was read on an official site
   ship. Candidates that were not read (Aracaju Lei 5.310/2020, Porto Velho Decreto 17.221/2021, Rio
   de Janeiro 2021) are listed in `docs/unverified.md`.
+- **P2-10, B3 scope.** The `b3` calendar starts in 2022 and rejects `uf` and `city`, because B3
+  trades on São Paulo city and state holidays from 2022. Arithmetic that crosses into 2021, such as
+  `previousBusinessDay('2022-01-03', { calendar: 'b3' })`, throws `RangeError`.
+- **P3-12, vitest version.** vitest was upgraded to 4.1 instead of the latest 5.x, which needs
+  Node 22.
 - **P3-12, CLI parsing.** Besides generating the help, the parser now rejects options that a
   command does not accept (for example `feriados --calendario`), and reads `soma <data> -1` as a
   negative count.
