@@ -63,7 +63,9 @@ describe('source audit — official law texts only', () => {
       0,
     );
     expect(stateCount).toBe(47);
-    expect(municipalCount).toBe(73);
+    // P1-2: 73 audited municipal holidays, three of which are now split into two
+    // validity periods (Fortaleza 15/08, Cuiabá 08/12, Porto Alegre Corpus Christi).
+    expect(municipalCount).toBe(76);
   });
 
   it('uses identifiable official domains for the financial-calendar sources', () => {

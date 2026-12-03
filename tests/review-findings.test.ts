@@ -112,7 +112,7 @@ describe('review finding: full ISO datetimes', () => {
 });
 
 describe('review finding: RJ Corpus Christi law verification', () => {
-  it('keeps the verifiable Alerj citation and its 2025 validity boundary', () => {
+  it('keeps the verifiable Alerj citation and its 2026 validity boundary', () => {
     // Verified 2026-11-20 on the official Alerj "Texto da Lei" page:
     // LEI Nº 11.002 DE 22 DE OUTUBRO DE 2025, "Em Vigor com alterações",
     // D.O nº 196, ADI 7898 julgada improcedente (STF incidente 7434201).
@@ -121,7 +121,9 @@ describe('review finding: RJ Corpus Christi law verification', () => {
     const rule = stateRulesByUF.RJ.find((entry) => entry.id === 'rj-corpus-christi');
     expect(rule).toBeDefined();
     expect(rule?.law).toBe('Lei nº 11.002, de 22 de outubro de 2025');
-    expect(rule?.since).toBe(2025);
+    // P1-2: D.O. nº 196 of 23/10/2025 came after Corpus Christi 2025 (19/06), so
+    // the first holiday under the law is Corpus Christi 2026 (04/06).
+    expect(rule?.since).toBe(2026);
     expect(rule?.source).toContain('alerj.rj.gov.br');
     expect(
       holidays(2024, { uf: 'RJ', include: ['state'] }).some(
@@ -130,6 +132,11 @@ describe('review finding: RJ Corpus Christi law verification', () => {
     ).toBe(false);
     expect(
       holidays(2025, { uf: 'RJ', include: ['state'] }).some(
+        (holiday) => holiday.id === 'rj-corpus-christi',
+      ),
+    ).toBe(false);
+    expect(
+      holidays(2026, { uf: 'RJ', include: ['state'] }).some(
         (holiday) => holiday.id === 'rj-corpus-christi',
       ),
     ).toBe(true);

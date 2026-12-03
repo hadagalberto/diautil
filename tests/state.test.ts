@@ -32,7 +32,9 @@ const EXPECTED_2026: Readonly<Record<UF, readonly string[]>> = {
   PR: [],
   RJ: ['2026-02-17', '2026-04-23', '2026-06-04', '2026-11-20'],
   RN: ['2026-10-03'],
-  RO: ['2026-01-04', '2026-06-18'],
+  // P1-2: the evangélico day (18/06, Lei 1.026/2001) was struck down by the STF in
+  // ADI 3940 (plenário virtual, 13–19/03/2020), so 2026 keeps only 04/01.
+  RO: ['2026-01-04'],
   RR: ['2026-10-05'],
   RS: ['2026-09-20'],
   // P1-3: corrected. Lei nº 13.408/2005 moves 11/08 and 25/11 to the following
@@ -110,11 +112,20 @@ describe('state holiday API with uf filter', () => {
     expect(hasStateDate(1996, 'SP', '1996-07-09')).toBe(false);
     expect(hasStateDate(1997, 'SP', '1997-07-09')).toBe(true);
     expect(hasStateDate(2018, 'ES', '2018-04-09')).toBe(false);
-    expect(hasStateDate(2019, 'ES', '2019-04-29')).toBe(true);
+    // P1-2: Lei ES nº 11.010 was published on 04/07/2019, after Penha 2019
+    // (29/04), so the first holiday is 2020-04-20 (Easter 2020-04-12 + 8).
+    expect(hasStateDate(2019, 'ES', '2019-04-29')).toBe(false);
+    expect(hasStateDate(2020, 'ES', '2020-04-20')).toBe(true);
     expect(hasStateDate(2024, 'RJ', '2024-05-30')).toBe(false);
-    expect(hasStateDate(2025, 'RJ', '2025-06-19')).toBe(true);
+    // P1-2: Lei RJ nº 11.002 was published on 23/10/2025, after Corpus Christi
+    // 2025 (19/06), so the first holiday is 2026-06-04.
+    expect(hasStateDate(2025, 'RJ', '2025-06-19')).toBe(false);
+    expect(hasStateDate(2026, 'RJ', '2026-06-04')).toBe(true);
     expect(hasStateDate(2020, 'MA', '2020-06-11')).toBe(false);
-    expect(hasStateDate(2021, 'MA', '2021-06-03')).toBe(true);
+    // P1-2: Lei MA nº 11.539 is dated 21/09/2021, after Corpus Christi 2021
+    // (03/06), so the first holiday is 2022-06-16.
+    expect(hasStateDate(2021, 'MA', '2021-06-03')).toBe(false);
+    expect(hasStateDate(2022, 'MA', '2022-06-16')).toBe(true);
     expect(hasStateDate(2002, 'MT', '2002-11-20')).toBe(false);
     expect(hasStateDate(2003, 'MT', '2003-11-20')).toBe(true);
   });

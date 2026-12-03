@@ -23,30 +23,32 @@ dedicated feriado (MG, PR) or a structural fact (Brasília is not a municipality
 | AM  | Manaus         |           1 |               6 |                                                                |
 | AP  | Macapá         |           2 |               0 | Several state-law numbers unverified; 08/12 moved here.        |
 | BA  | Salvador       |           1 |               2 | State basis is the state constitution.                         |
-| CE  | Fortaleza      |           1 |               4 | Data magna is 25/03, not 19/03.                                |
+| CE  | Fortaleza      |           1 |               5 | Data magna is 25/03, not 19/03; 15/08 split in two periods.    |
 | DF  | Brasília       |           5 |               0 | DF district law; no municipality exists.                       |
 | ES  | Vitória        |           1 |               4 |                                                                |
 | GO  | Goiânia        |           2 |               3 | Dia do Servidor is not a feriado; Lei 701/1956 moved here.     |
 | MA  | São Luís       |           2 |               3 | Corpus Christi legally a feriado, administratively contested.  |
 | MG  | Belo Horizonte |           0 |               4 | No state feriado beyond national Tiradentes.                   |
 | MS  | Campo Grande   |           1 |               2 | Lei 3.901/2001 (13/06) moved here.                             |
-| MT  | Cuiabá         |           1 |               3 |                                                                |
+| MT  | Cuiabá         |           1 |               4 | 08/12 split in two periods (ponto facultativo 2004–2011).      |
 | PA  | Belém          |           1 |               0 | Enabling municipal law numbers not located; all moved here.    |
 | PB  | João Pessoa    |           1 |               2 |                                                                |
-| PE  | Recife         |           1 |               4 | Current law is 16.241/2017, not revoked 16.059/2017.           |
+| PE  | Recife         |           1 |               4 | Created by Lei 16.059/2017; consolidated in Lei 16.241/2017.   |
 | PI  | Teresina       |           1 |               5 |                                                                |
 | PR  | Curitiba       |           0 |               2 | Official state calendar lists only national feriados.          |
-| RJ  | Rio de Janeiro |           4 |               1 | Corpus Christi state holiday since 2025.                       |
+| RJ  | Rio de Janeiro |           4 |               1 | Corpus Christi state holiday since 2026 (law of Oct. 2025).    |
 | RN  | Natal          |           1 |               2 | Padroeira date not confirmed at municipal level.               |
-| RO  | Porto Velho    |           2 |               3 |                                                                |
+| RO  | Porto Velho    |           2 |               3 | 18/06 Evangélico ends in 2019 (STF, ADI 3940).                 |
 | RR  | Boa Vista      |           1 |               0 | Leis 104/1984 and 1.705/2016 moved here.                       |
-| RS  | Porto Alegre   |           1 |               4 | City anniversary explicitly **not** a holiday.                 |
+| RS  | Porto Alegre   |           1 |               5 | Anniversary **not** a holiday; Corpus Christi split in two.    |
 | SC  | Florianópolis  |           2 |               4 | State dates move to Sunday by law (modelled, Lei 13.408/2005). |
 | SE  | Aracaju        |           1 |               2 | Commonly cited state law number unverified.                    |
 | SP  | São Paulo      |           1 |               4 |                                                                |
 | TO  | Palmas         |           3 |               4 |                                                                |
 
-**Total: 47 state rules + 73 municipal rules = 120 verified subnational rules.**
+**Total: 47 state rules + 76 municipal rules = 123 verified subnational rules.** The 76 municipal
+rules are 73 holidays: three of them (Fortaleza 15/08, Cuiabá 08/12, Porto Alegre Corpus Christi)
+are split into two rules because the law dropped and later restored them.
 
 ### Milestone 4 source audit
 
@@ -68,7 +70,7 @@ Vista now ship with zero municipal rules.
 | AP  | state                     | 20/11 Consciência Negra (state)           | Lei 1.169/2007                     | no-official-source         | Number unverified; date is a national holiday from 2024.                                                                    |
 | AP  | municipal (Macapá)        | 04/02 aniversário                         | Lei 064/1977                       | no-official-source         | Prefeitura confirms the date but not the number.                                                                            |
 | AP  | municipal (Macapá)        | 15/05 Cabralzinho                         | —                                  | no-official-source         | Prefeitura confirms the feriado but no law number found.                                                                    |
-| BA  | state                     | 02/07                                     | Lei 38/1936; Lei 79/1948           | no-official-source         | Only the state constitution (art. 67 § 3º) could be verified; that is the rule shipped.                                     |
+| BA  | state                     | 02/07                                     | Lei 38/1936; Lei 79/1948           | no-official-source         | Only the state constitution (art. 6º, § 3º) could be verified; that is the rule shipped.                                    |
 | BA  | state                     | change of 02/07 and São João dates        | Lei 14.267/2020                    | no-official-source         | Found only on non-official law aggregators.                                                                                 |
 | BA  | municipal (Salvador)      | Good Friday, Corpus Christi               | Lei 1.997/1967                     | date-unconfirmed           | Official INPI table lists only 24/06 and 08/12 for Salvador.                                                                |
 | CE  | state                     | 19/03 as data magna                       | PL 53/2007                         | not-a-law                  | Bill proposed 19/03; enacted EC 73/2011 fixes 25/03.                                                                        |
@@ -131,7 +133,105 @@ so the rule stays in [`src/holidays/state.ts`](../src/holidays/state.ts) and is 
 - The same page records ADI 7898 (STF incidente 7434201) as "Declarada Constitucional", with the
   merits judgment "julgou improcedente o pedido" — matching the note in the rule.
 - "Primeira quinta-feira após decorridos sessenta dias do domingo de Páscoa" is Easter Sunday + 60
-  days (Thursday), the `offset: 60` stored in the rule. The `since: 2025` boundary matches the
-  law's publication year (art. 2º: enters into force on publication).
+  days (Thursday), the `offset: 60` stored in the rule. The law enters into force on publication
+  (art. 2º, D.O. of 23/10/2025). Corpus Christi 2025 (19/06) had already passed, so the first
+  holiday under the law is **2026-06-04**: `since: 2026`. (Milestone 6 had `since: 2025`, the
+  publication year; the December 2026 audit, item P1-2, changed every rule to the first year in
+  which the holiday falls on or after the law's publication.)
 
-A regression test in `tests/review-findings.test.ts` pins the citation and the 2025 boundary.
+A regression test in `tests/review-findings.test.ts` pins the citation and the 2026 boundary.
+
+## Start years (`since`) — December 2026 audit (item P1-2)
+
+Every state and municipal rule now carries the first year in which the holiday applies, taken
+from the creating norm. The rule is: `since` is the first year whose holiday date falls **on or
+after** the norm's publication (or its stated start of vigência). When the publication date is
+ambiguous, the later year is used. A rule that a later law dropped and restored is split into two
+rules with `since`/`until`. The reasoning and the law quote sit in a comment above each `since`
+in [`src/holidays/state.ts`](../src/holidays/state.ts) and
+[`src/holidays/municipal.ts`](../src/holidays/municipal.ts).
+
+`tests/rule-validity.test.ts` checks that every rule has a numeric `since`, except the ids listed
+in the next table, and that the list below matches the test's allow-list exactly.
+
+### Start year unverified
+
+For these rules the creating norm could not be read, or its date is not known well enough. The
+rule stays in the library (the holiday itself is confirmed for current years by the cited
+source), but `since` is **left undefined**, so the rule applies to every supported year. Treat
+dates before the cited law as unverified.
+
+| Rule id                           | Why the start year is unknown                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `al-emancipacao`                  | Lei 9.358/2024 re-declares an older holiday; the bill's justification points to Lei 5.724/1995, text not located.   |
+| `al-evangelico`                   | In the published Lei 7.530/2013 the holiday article (art. 2º) was vetoed; the veto override was not found.          |
+| `go-fundacao-goias`               | Lei 20.756/2020 consolidates an older holiday (Leis 10.460/1988, 9.990/1986, 8.400/1978, 361/1910); texts unread.   |
+| `go-pedra-fundamental-goiania`    | Same consolidation; the holiday appears in Lei 8.400/1978 and maybe Lei 4.100/1962, texts unread.                   |
+| `maceio-marechal-floriano`        | The cited Lei 1.391/1967 does not list 29/06; the municipal basis was not located.                                  |
+| `manaus-elevacao-provincia`       | Lei Orgânica art. 437, I; the original promulgation date is not on the official text.                               |
+| `manaus-elevacao-cidade`          | Lei Orgânica art. 437, II; same.                                                                                    |
+| `vitoria-penha`                   | Unknown whether Lei 1.732/1967 already fixed the Monday after the Easter octave (candidate Lei 4.749/1998, unread). |
+| `sao-luis-sao-pedro`              | Lei 3.432/1996 is attributed by an official TRF1 Portaria; text and full date not read.                             |
+| `sao-luis-aniversario`            | Same (Decreto 62.168/2025 is only the annual calendar).                                                             |
+| `sao-luis-conceicao`              | Same.                                                                                                               |
+| `recife-sexta-feira-santa`        | Lei 9.777/1967 text not read; the official ALEPE Portaria does not tie Good Friday to it.                           |
+| `recife-sao-joao`                 | Lei 9.777/1967 text and full date not read (the day "6 de junho" was dropped from the citation as unconfirmed).     |
+| `recife-carmo`                    | Same.                                                                                                               |
+| `recife-conceicao`                | Same.                                                                                                               |
+| `teresina-sexta-feira-santa`      | Only the 1999 wording (Lei 2.847) was read, not the original Lei 2.275/1994.                                        |
+| `teresina-corpus-christi`         | Same.                                                                                                               |
+| `teresina-finados`                | Same.                                                                                                               |
+| `teresina-conceicao`              | Same.                                                                                                               |
+| `teresina-aniversario`            | Same.                                                                                                               |
+| `florianopolis-emancipacao`       | The Câmara site needs a captcha; an unofficial lead points to Lei 3.247/1989 (effects from 1990).                   |
+| `florianopolis-sexta-feira-santa` | Lei 832/1967 not read on an official source.                                                                        |
+| `florianopolis-corpus-christi`    | Same.                                                                                                               |
+| `florianopolis-finados`           | Same; an unofficial lead points to Lei 1.463/1976.                                                                  |
+| `aracaju-aniversario`             | LOM art. 336 only declares a "data magna"; Lei 1.358/1988 not located.                                              |
+| `aracaju-padroeira`               | LOM art. 337 (1990) presupposes an existing holiday; the original norm not located.                                 |
+
+### Start year from an official citation (law text not read)
+
+For these rules an official government document gives the law number and full date and ties the
+holiday to it, but the law text itself was not read. `since` is the first occurrence after that
+date.
+
+| Rule id                                         | `since` | Official citation used                                                                  |
+| ----------------------------------------------- | ------: | --------------------------------------------------------------------------------------- |
+| `ms-criacao-estado`                             |    1980 | ALEMS table: Lei nº 10, de 29/10/1979.                                                  |
+| `mt-consciencia-negra`                          |    2003 | Lei nº 7.879, de 27/12/2002 (ALMT portal unreachable on 2026-12-03; not re-read).       |
+| `vitoria-sexta-feira-santa`                     |    1968 | INPI Portaria 11/2024: Lei nº 1.732, de 31/03/1967.                                     |
+| `vitoria-corpus-christi`, `vitoria-aniversario` |    1967 | Same.                                                                                   |
+| `belo-horizonte-*` (four rules)                 |    1967 | DOM nº 5.483 (01/03/2018): Lei nº 1.327, de 08/02/1967.                                 |
+| `curitiba-corpus-christi`                       |    1968 | Decreto nº 2.385/2025: Lei nº 3.015, de 24/08/1967.                                     |
+| `curitiba-nossa-senhora-luz`                    |    1967 | Same.                                                                                   |
+| `salvador-sao-joao`, `salvador-conceicao`       |    1967 | Lei nº 1.997, de 21/06/1967 (INPI Portaria 11/2024); text read on an unofficial mirror. |
+
+### Start years that may be too late
+
+- `ba-independencia` (1990): the earliest norm read is the 1989 state constitution. Older state
+  laws (Lei 38/1936, Lei 79/1948) are cited by secondary sources only.
+- `rio-de-janeiro-sao-sebastiao` (1991): the earliest norm read is the 1990 Lei Orgânica; an
+  unofficial lead points to Lei 1.271/1988.
+
+### Follow-ups found during the audit (not changed in this release)
+
+The research for P1-2 also found holidays that the cited laws declare but the library does not
+ship, and names that differ from the law text. They are recorded here for a later release; they
+were not added because each one needs its own source check.
+
+- Possibly missing municipal holidays: Natal Corpus Christi and 21/11; Porto Velho Good Friday;
+  Campo Grande 02/11 and Good Friday; Cuiabá Good Friday (Lei 1.077/1968); João Pessoa Good
+  Friday and 08/12 (Lei 796/1967; Lei 13.768/2019 art. 5º I and IV); Salvador Good Friday and
+  Corpus Christi; Fortaleza 08/12 (1950–2003) and 13/04; Manaus Ash Wednesday until 12h; Porto
+  Alegre 08/12 (1967–1978); Florianópolis 15/08 and 08/12.
+- Possibly missing past state holidays: PB 26/07 (1968–2015, Lei 3.489/1967 art. 2º); SE 24/10
+  (1990–1999, original art. 269 of the state constitution); PA extra dates in Lei 37/1947.
+- Names: Lei 190/1980 (Porto Velho) names 24/01 after São Francisco de Sales and 02/10 after
+  Santa Terezinha, not "Instalação/Criação do Município". Aracaju LOM art. 336 makes 17/03 only a
+  "data magna". The AL evangélico holiday article was vetoed (see above).
+- Porto Alegre Finados: Lei 11.971/2015 removed it from the municipal list and Lei 13.591/2023
+  restored it; an ADIN against the 2015 law was upheld by the TJ-RS. The library keeps the
+  municipal rule continuous from 1971; since 2003 the day is a national holiday anyway.
+- Cuiabá 08/12/2004: Lei 4.672 is dated 02/12/2004 and its publication date was not read, so
+  2004 may still have been a holiday. The split rule ends in 2003.
