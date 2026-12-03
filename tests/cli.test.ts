@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { CLI_COMMANDS, CLI_OPTIONS, buildHelp } from '../src/cli-options.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = join(repoRoot, 'dist', 'cli.js');
@@ -283,5 +284,52 @@ describe('CLI (built binary)', () => {
     expect((JSON.parse(banking.stdout) as UtilResult).util).toBe(false);
     const civil = runCli(['util', '2026-04-03', '--json']);
     expect((JSON.parse(civil.stdout) as UtilResult).util).toBe(true);
+  });
+});
+
+describe('CLI help generated from the option table (plan item P3-12)', () => {
+  const help = runCli(['--help']).stdout;
+  const usageLines = help.split(/\r?\n/).filter((line) => line.startsWith('  diautil '));
+
+  it.each(Object.entries(CLI_COMMANDS))('lists every option accepted by %s', (name, command) => {
+    const line = usageLines.find((entry) => entry.startsWith(`  diautil ${name} `));
+    expect(line, name).toBeDefined();
+    for (const option of command.options) {
+      expect(line, `${name} ${option}`).toContain(`[${option}`);
+    }
+  });
+
+  it('describes every option in the Opções section', () => {
+    const section = help.slice(help.indexOf('Opções:'));
+    for (const option of Object.keys(CLI_OPTIONS)) {
+      expect(section).toContain(`  ${option}`);
+    }
+    expect(help).toBe(buildHelp('0.1.0'));
+  });
+
+  it('accepts --uf for soma, as the help now says', () => {
+    // 09/07 is a São Paulo state holiday (Lei SP 9.497/1997).
+    expect(runCli(['soma', '2026-07-08', '1', '--uf', 'SP']).stdout).toContain('= 2026-07-10');
+    expect(runCli(['soma', '2026-07-08', '1']).stdout).toContain('= 2026-07-09');
+  });
+
+  it('rejects an option the command does not accept', () => {
+    const result = runCli(['feriados', '2026', '--calendario', 'bancario']);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('opção desconhecida para feriados: --calendario');
+    expect(runCli(['util', '2026-11-19', '--inclusive']).status).toBe(1);
+  });
+
+  it('reads a negative day count as a number', () => {
+    expect(runCli(['soma', '2026-07-10', '-1', '--uf', 'SP']).stdout).toContain('= 2026-07-08');
+  });
+
+  it('prints help for --help after a command', () => {
+    expect(runCli(['util', '--help']).stdout).toBe(help);
+  });
+
+  it('supports the b3 calendar', () => {
+    expect(runCli(['util', '2026-12-31', '--calendario', 'b3']).stdout).toContain('não é dia útil');
+    expect(runCli(['util', '2026-12-31', '--calendario', 'b3', '--uf', 'SP']).status).toBe(1);
   });
 });

@@ -20,36 +20,17 @@ import {
   type HolidayOptions,
   type UF,
 } from 'diautil';
+import {
+  CLI_COMMANDS,
+  buildHelp,
+  isCliCommand,
+  optionTakesValue,
+  type CliCommandName,
+} from './cli-options.js';
 
 const VERSION = '0.1.0';
 
-const HELP = `diautil ${VERSION} — feriados e calendário brasileiro
-
-Uso:
-  diautil feriados <ano> [--uf UF] [--cidade NOME] [--customarios] [--timezone ZONA] [--json]
-  diautil util <data> [--uf UF] [--cidade NOME] [--calendario civil|bancario|b3] [--timezone ZONA] [--json]
-  diautil soma <data> <n> [--calendario civil|bancario|b3] [--timezone ZONA] [--json]
-  diautil entre <inicio> <fim> [--uf UF] [--cidade NOME] [--inclusive] [--timezone ZONA] [--json]
-  diautil quinto-dia-util <YYYY-MM> [--uf UF] [--cidade NOME] [--timezone ZONA] [--json]
-  diautil --version
-
-Opções:
-  --uf UF          sigla da unidade federativa (ex.: SP, RJ, MG)
-  --cidade NOME    capital cujos feriados municipais entram no calendário
-  --calendario T   calendário: civil (padrão), bancario ou b3
-  --inclusive      conta as duas datas em "entre"
-  --customarios    inclui a Sexta-feira da Paixão como feriado nacional costumeiro
-  --timezone ZONA  fuso IANA para datas ISO com hora/offset (padrão: America/Sao_Paulo)
-  --json           saída legível por máquina
-  -h, --help       mostra esta ajuda
-`;
-
-const VALUE_FLAGS: ReadonlySet<string> = new Set([
-  '--uf',
-  '--cidade',
-  '--calendario',
-  '--timezone',
-]);
+const HELP = buildHelp(VERSION);
 
 interface ParsedArgs {
   readonly positionals: readonly string[];
@@ -66,22 +47,26 @@ function fail(message: string): void {
   process.exitCode = 1;
 }
 
-function parseArgs(args: readonly string[]): ParsedArgs {
+function parseArgs(command: CliCommandName, args: readonly string[]): ParsedArgs {
+  const accepted: readonly string[] = CLI_COMMANDS[command].options;
   const positionals: string[] = [];
   const flags = new Map<string, string | true>();
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
-    if (VALUE_FLAGS.has(arg)) {
+    // A leading minus followed by a digit is a negative number (`soma <data> -3`).
+    if (!arg.startsWith('-') || /^-\d/.test(arg)) {
+      positionals.push(arg);
+    } else if (!accepted.includes(arg)) {
+      throw new Error(`opção desconhecida para ${command}: ${arg}`);
+    } else if (optionTakesValue(arg)) {
       const value = args[index + 1];
       if (value === undefined || value.startsWith('--')) {
         throw new Error(`opção ${arg} requer um valor`);
       }
       flags.set(arg, value);
       index += 1;
-    } else if (arg.startsWith('-')) {
-      flags.set(arg, true);
     } else {
-      positionals.push(arg);
+      flags.set(arg, true);
     }
   }
   return { positionals, flags };
@@ -170,9 +155,6 @@ function runFeriados(
   let options: HolidayOptions | undefined;
   try {
     const parsed = readFlags(flags);
-    if (parsed.calendar !== 'civil') {
-      throw new RangeError('--calendario não se aplica a feriados');
-    }
     options = Object.keys(parsed.options).length === 0 ? undefined : parsed.options;
   } catch (error: unknown) {
     fail(error instanceof Error ? error.message : String(error));
@@ -328,9 +310,20 @@ function runQuintoDiaUtil(
   );
 }
 
+type Handler = (positionals: readonly string[], flags: ReadonlyMap<string, string | true>) => void;
+
+/** One handler per command of the option table; the type makes the mapping exhaustive. */
+const HANDLERS: Readonly<Record<CliCommandName, Handler>> = {
+  feriados: runFeriados,
+  util: runUtil,
+  soma: runSoma,
+  entre: runEntre,
+  'quinto-dia-util': runQuintoDiaUtil,
+};
+
 function run(args: readonly string[]): void {
   const command = args[0];
-  if (command === undefined || command === '--help' || command === '-h') {
+  if (command === undefined || args.includes('--help') || args.includes('-h')) {
     process.stdout.write(HELP);
     return;
   }
@@ -340,31 +333,16 @@ function run(args: readonly string[]): void {
   }
   let parsed: ParsedArgs;
   try {
-    parsed = parseArgs(args.slice(1));
+    if (!isCliCommand(command)) {
+      throw new Error(`comando desconhecido: ${command}`);
+    }
+    parsed = parseArgs(command, args.slice(1));
   } catch (error: unknown) {
     fail(error instanceof Error ? error.message : String(error));
     return;
   }
   try {
-    switch (command) {
-      case 'feriados':
-        runFeriados(parsed.positionals, parsed.flags);
-        return;
-      case 'util':
-        runUtil(parsed.positionals, parsed.flags);
-        return;
-      case 'soma':
-        runSoma(parsed.positionals, parsed.flags);
-        return;
-      case 'entre':
-        runEntre(parsed.positionals, parsed.flags);
-        return;
-      case 'quinto-dia-util':
-        runQuintoDiaUtil(parsed.positionals, parsed.flags);
-        return;
-      default:
-        fail(`comando desconhecido: ${command}`);
-    }
+    HANDLERS[command](parsed.positionals, parsed.flags);
   } catch (error: unknown) {
     fail(error instanceof Error ? error.message : String(error));
   }
