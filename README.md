@@ -7,6 +7,25 @@ legal source. Zero runtime dependencies, ESM + CJS, strict TypeScript.
 > and 27-capital municipal holidays, business-day arithmetic, civil and banking calendars,
 > settlement helpers and the CLI.
 
+## Installation
+
+diautil is not on npm yet. Once it is published, `npm install diautil` will be enough. Until then,
+build it from source and install the packed tarball (Node 20 or later):
+
+```sh
+git clone https://github.com/hadagalberto/diautil.git
+cd diautil
+npm ci
+npm run build
+npm pack                      # writes diautil-0.1.0.tgz
+cd ../your-project
+npm install ../diautil/diautil-0.1.0.tgz
+```
+
+`npm install github:hadagalberto/diautil` does not work yet, because `dist/` is not committed.
+The package ships ESM and CommonJS builds with their own type declarations, and the `diautil`
+CLI (`npx diautil --help`).
+
 ## Date model
 
 Internally diautil uses plain calendar dates, never timezone-dependent `Date` math:

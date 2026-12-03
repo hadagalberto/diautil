@@ -7,6 +7,25 @@ legal. Zero dependências em runtime, ESM + CJS, TypeScript estrito.
 > nacionais, estaduais e municipais das 27 capitais, aritmética de dias úteis, calendários civil e
 > bancário, auxiliares de liquidação e a CLI.
 
+## Instalação
+
+O diautil ainda não está no npm. Depois de publicado, bastará `npm install diautil`. Até lá,
+compile a partir do código-fonte e instale o pacote gerado (Node 20 ou mais recente):
+
+```sh
+git clone https://github.com/hadagalberto/diautil.git
+cd diautil
+npm ci
+npm run build
+npm pack                      # gera diautil-0.1.0.tgz
+cd ../seu-projeto
+npm install ../diautil/diautil-0.1.0.tgz
+```
+
+`npm install github:hadagalberto/diautil` ainda não funciona, porque `dist/` não é versionado. O
+pacote traz builds ESM e CommonJS, cada um com suas declarações de tipo, e a CLI `diautil`
+(`npx diautil --help`).
+
 ## Modelo de datas
 
 Internamente o diautil usa datas civis simples, sem aritmética de `Date` dependente de fuso:
