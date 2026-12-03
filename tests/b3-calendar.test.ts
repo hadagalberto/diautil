@@ -14,6 +14,8 @@
  *   Sunday); 25/01/2023 and 20/11/2023 have equity trading.
  * - 2024: 25/01/2024 and 09/07/2024 have equity trading; 24/12/2024 and
  *   31/12/2024 have no B3 trading session.
+ * - 2027: the weekday closures in B3_2027_CLOSED below; 10/02/2027 (Ash Wednesday)
+ *   has trading from 13h.
  * - 2021: 25/01/2021 and 09/07/2021 (São Paulo holidays) had no equity trading.
  *   That practice is not modelled, so the B3 calendar starts in 2022.
  *
@@ -47,6 +49,22 @@ const B3_2026_CLOSED = [
   '2026-12-24', // Véspera de Natal
   '2026-12-25', // Natal
   '2026-12-31', // Expediente interno nas instituições bancárias (sem sessão na B3)
+] as const;
+
+/** Weekday closures of 2027 (25/12/2027 is a Saturday), copied from the same page. */
+const B3_2027_CLOSED = [
+  '2027-01-01', // Confraternização Universal
+  '2027-02-08', // Carnaval
+  '2027-02-09', // Carnaval
+  '2027-03-26', // Sexta-feira Santa
+  '2027-04-21', // Tiradentes
+  '2027-05-27', // Corpus Christi
+  '2027-09-07', // Independência do Brasil
+  '2027-10-12', // Nossa Srª Aparecida
+  '2027-11-02', // Finados
+  '2027-11-15', // Proclamação da República
+  '2027-12-24', // Véspera de Natal
+  '2027-12-31', // Expediente interno nas instituições bancárias (sem sessão na B3)
 ] as const;
 
 const ANBIMA_2026 = new Set([
@@ -101,6 +119,18 @@ describe("calendar: 'b3'", () => {
         return weekday !== 0 && weekday !== 6;
       });
     expect(closed).toEqual([...B3_2026_CLOSED]);
+  });
+
+  it('matches the weekday closures of the B3 2027 list', () => {
+    const closed = createCalendar({ calendar: 'b3' })
+      .holidays(2027)
+      .map((holiday) => toISO(holiday.date))
+      .filter((iso) => {
+        const weekday = new Date(`${iso}T00:00:00Z`).getUTCDay();
+        return weekday !== 0 && weekday !== 6;
+      });
+    expect(closed).toEqual([...B3_2027_CLOSED]);
+    expect(isBusinessDay('2027-02-10', { calendar: 'b3' })).toBe(true);
   });
 
   it('keeps Ash Wednesday open (trading from 13h)', () => {
