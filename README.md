@@ -39,7 +39,7 @@ fromISO('2024-03-31T00:00:00Z', 'America/Sao_Paulo'); // { year: 2024, month: 3,
 ```ts
 import { holidays, isHoliday, holidayName, nextHoliday, toISO } from 'diautil';
 
-holidays(2026).map(toISO);
+holidays(2026).map((h) => toISO(h.date));
 // ['2026-01-01', '2026-04-21', '2026-05-01', '2026-09-07',
 //  '2026-10-12', '2026-11-02', '2026-11-15', '2026-11-20', '2026-12-25']
 
@@ -54,7 +54,9 @@ nextHoliday('2024-11-20')?.date; // { year: 2024, month: 12, day: 25 }
 Christi are **ponto facultativo**, not national holidays; include them explicitly:
 
 ```ts
-holidays(2026, { include: ['optional'] }).map(toISO);
+import { holidays, toISO } from 'diautil';
+
+holidays(2026, { include: ['optional'] }).map((h) => toISO(h.date));
 // ['2026-02-16', '2026-02-17', '2026-02-18', '2026-06-04']
 ```
 
@@ -131,6 +133,8 @@ example). The calendar returns **one entry per date**: the highest-precedence ty
 `alsoDeclaredBy`. Nothing is silently dropped.
 
 ```ts
+import { holidays } from 'diautil';
+
 const finados = holidays(2026, { city: 'Teresina' }).find(
   (h) => h.date.day === 2 && h.date.month === 11,
 );
@@ -141,6 +145,8 @@ finados?.alsoDeclaredBy?.[0]?.law; // 'Lei Municipal nº 2.275, de 11 de janeiro
 ### Good Friday (03/04/2026)
 
 ```ts
+import { holidays, isBusinessDay, isHoliday } from 'diautil';
+
 isHoliday('2026-04-03'); // false — no city, no law makes it national
 isHoliday('2026-04-03', { city: 'São Paulo' }); // true  — municipal religious holiday
 isBusinessDay('2026-04-03', { calendar: 'bancario' }); // false — no interbank settlement anywhere
@@ -170,10 +176,11 @@ const rule = {
   type: 'state' as const,
   law: 'Lei estadual nº 0 (exemplo)',
   month: 2,
-  weekday: 1,
+  weekday: 1 as const,
   nth: 1,
 };
 const holiday = evaluateRule(rule, 2024);
+toISO(holiday!.date); // '2024-02-05' — first Monday of February
 ```
 
 ## Business days
@@ -223,6 +230,8 @@ from libraries that include one or both endpoints.** Neither endpoint is counted
 supplied with `{ inclusive: true }`, which counts both endpoints `[a, b]`:
 
 ```ts
+import { businessDaysBetween } from 'diautil';
+
 businessDaysBetween('2026-11-19', '2026-11-23'); // 0  — 20/11 holiday, 21–22 weekend
 businessDaysBetween('2026-11-19', '2026-11-23', { inclusive: true }); // 2  — 19 and 23
 businessDaysBetween('2026-11-19', '2026-11-19'); // 0

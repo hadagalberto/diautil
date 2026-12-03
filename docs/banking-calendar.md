@@ -18,6 +18,8 @@ layered on top.
 ## Why `isHoliday` and `isBusinessDay` disagree on 03/04
 
 ```ts
+import { isBusinessDay, isHoliday } from 'diautil';
+
 isHoliday('2026-04-03'); // false — not a legal national holiday
 isHoliday('2026-04-03', { city: 'São Paulo' }); // true  — municipal religious holiday
 isBusinessDay('2026-04-03'); // true  — civil Friday
@@ -31,6 +33,8 @@ on that date anywhere in Brazil, so the banking calendar marks it unconditionall
 opt-in view is available for callers who want the common-sense national list:
 
 ```ts
+import { holidays } from 'diautil';
+
 holidays(2026, { includeCustomaryNational: true }); // adds 2026-04-03
 ```
 

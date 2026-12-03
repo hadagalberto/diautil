@@ -111,8 +111,26 @@ export function isPlainDate(value: unknown): value is PlainDate {
   );
 }
 
-/** Serialize as strict `YYYY-MM-DD`. */
+/**
+ * Serialize as strict `YYYY-MM-DD`.
+ *
+ * Throws `TypeError` when `date` is not a `{ year, month, day }` object of
+ * numbers and `RangeError` when it is not a valid date in the supported range,
+ * so a mistaken call such as `holidays(2026).map(toISO)` fails loudly instead
+ * of printing `undefined-undefined-undefined`.
+ */
 export function toISO(date: PlainDate): string {
+  const candidate: unknown = date;
+  if (typeof candidate !== 'object' || candidate === null) {
+    throw new TypeError('toISO expects a PlainDate { year, month, day }');
+  }
+  const { year, month, day } = candidate as Record<string, unknown>;
+  if (typeof year !== 'number' || typeof month !== 'number' || typeof day !== 'number') {
+    throw new TypeError('toISO expects a PlainDate { year, month, day } of numbers');
+  }
+  if (!isValidPlainDate(year, month, day)) {
+    throw new RangeError(`invalid PlainDate: ${String(year)}-${String(month)}-${String(day)}`);
+  }
   return `${String(date.year).padStart(4, '0')}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
 }
 

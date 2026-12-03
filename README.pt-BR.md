@@ -35,7 +35,7 @@ fromISO('2024-03-31T00:00:00Z', 'America/Sao_Paulo'); // { year: 2024, month: 3,
 ## Feriados
 
 ```ts
-import { holidays, isHoliday, holidayName, nextHoliday } from 'diautil';
+import { holidays, isHoliday, holidayName, nextHoliday, toISO } from 'diautil';
 
 holidays(2026).map((h) => toISO(h.date));
 // ['2026-01-01', '2026-04-21', '2026-05-01', '2026-09-07',
@@ -59,6 +59,8 @@ uma única UF, então `holidays(2026, { uf: 'RJ', city: 'São Paulo' })` lança 
 misturar feriados estaduais do RJ com feriados municipais de SP.
 
 ```ts
+import { holidays, isHoliday } from 'diautil';
+
 holidays(2026, { uf: 'SP' });
 holidays(2026, { city: 'São Paulo' });
 holidays(2026, { uf: 'RJ', city: 'Rio de Janeiro' });
@@ -76,6 +78,8 @@ calendário devolve **uma única entrada**. A precedência é
 `national > state > municipal > optional`; as demais citações legais ficam em `alsoDeclaredBy`.
 
 ```ts
+import { holidays } from 'diautil';
+
 const finados = holidays(2026, { city: 'Teresina' }).find(
   (h) => h.date.month === 11 && h.date.day === 2,
 );
@@ -86,6 +90,8 @@ finados?.alsoDeclaredBy?.[0]?.law; // citação da lei municipal preservada
 ### Sexta-feira da Paixão (03/04/2026)
 
 ```ts
+import { holidays, isBusinessDay, isHoliday } from 'diautil';
+
 isHoliday('2026-04-03'); // false — sem cidade, não é lei nacional
 isHoliday('2026-04-03', { city: 'São Paulo' }); // true  — feriado religioso municipal
 isBusinessDay('2026-04-03'); // true  — sexta-feira civil
