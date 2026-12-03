@@ -39,7 +39,18 @@ export interface Holiday {
    * by date deduplication; precedence is national > state > municipal > optional.
    */
   readonly alsoDeclaredBy?: readonly AlsoDeclaredBy[];
+  /**
+   * Legal (canonical) date when the observed `date` differs from it, e.g. a
+   * Santa Catarina holiday moved to the following Sunday.
+   */
+  readonly canonicalDate?: PlainDate;
   readonly note?: string;
+}
+
+/** An inclusive range of years; `until` omitted means "still in force". */
+export interface YearRange {
+  readonly since: number;
+  readonly until?: number;
 }
 
 interface RuleMeta {
@@ -89,4 +100,17 @@ export interface MovedToMondayRule extends RuleMeta {
   readonly direction: 'previous' | 'next';
 }
 
-export type HolidayRule = DirectRule | MovedToMondayRule;
+/**
+ * A fixed-date holiday that, in the years covered by `transferPeriods`, is
+ * observed on the following Sunday whenever the legal date falls on Monday to
+ * Saturday (a date that is already a Sunday stays put). Outside those periods
+ * the canonical date is observed. Example: Santa Catarina, Lei nº 13.408/2005.
+ */
+export interface TransferToNextSundayRule extends RuleMeta {
+  readonly kind: 'transferToNextSunday';
+  readonly month: number;
+  readonly day: number;
+  readonly transferPeriods: readonly YearRange[];
+}
+
+export type HolidayRule = DirectRule | MovedToMondayRule | TransferToNextSundayRule;

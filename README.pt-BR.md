@@ -67,6 +67,18 @@ holidays(2026, { uf: 'RJ', city: 'Rio de Janeiro' });
 isHoliday('2026-04-23', { uf: 'RJ' }); // Dia de São Jorge
 ```
 
+Algumas leis estaduais transferem a data. Em Santa Catarina, a Lei nº 13.408/2005 transfere 11/08
+e 25/11 para o domingo seguinte quando caem de segunda a sábado (o 25/11 também foi transferido em
+1999–2003 pela Lei nº 11.213/1999). O feriado devolvido traz a data observada em `date` e a data
+legal em `canonicalDate`:
+
+```ts
+import { holidayName, isBusinessDay } from 'diautil';
+
+isBusinessDay('2026-08-11', { uf: 'SC' }); // true — terça-feira, feriado transferido
+holidayName('2026-08-16', { uf: 'SC' }); // 'Dia do Estado de Santa Catarina'
+```
+
 Só entram regras verificadas em fonte oficial (assembleia/governo estadual ou prefeitura/câmara).
 Leis que não puderam ser confirmadas não são incluídas: foram movidas para
 [`docs/unverified.md`](docs/unverified.md).

@@ -1,6 +1,6 @@
 /** Small builders that stamp scope metadata onto verified holiday rules. */
 import { cityKey, type UF } from './geo.js';
-import type { EasterOffsetRule, FixedRule } from './types.js';
+import type { EasterOffsetRule, FixedRule, TransferToNextSundayRule, YearRange } from './types.js';
 
 interface CommonSpec {
   readonly id: string;
@@ -50,6 +50,22 @@ export function stateFixed(uf: UF, spec: FixedSpec): FixedRule {
     uf,
     month: spec.month,
     day: spec.day,
+  };
+}
+
+/** Build a state holiday that moves to the following Sunday in `transferPeriods`. */
+export function stateTransferToNextSunday(
+  uf: UF,
+  spec: FixedSpec & { readonly transferPeriods: readonly YearRange[] },
+): TransferToNextSundayRule {
+  return {
+    ...common(spec, uf),
+    kind: 'transferToNextSunday',
+    type: 'state',
+    uf,
+    month: spec.month,
+    day: spec.day,
+    transferPeriods: spec.transferPeriods,
   };
 }
 

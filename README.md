@@ -80,6 +80,18 @@ holidayName('2026-04-23', { uf: 'RJ' }, 'en'); // 'Saint George Day'
 nextHoliday('2026-01-25', { city: 'São Paulo' })?.date;
 ```
 
+Some state laws move the observance. In Santa Catarina, Lei nº 13.408/2005 moves 11/08 and 25/11
+to the following Sunday whenever they fall on Monday–Saturday (25/11 was also moved in 1999–2003
+under Lei nº 11.213/1999). The returned holiday carries the observed `date` and the legal
+`canonicalDate`:
+
+```ts
+import { holidayName, isBusinessDay } from 'diautil';
+
+isBusinessDay('2026-08-11', { uf: 'SC' }); // true — Tuesday, holiday moved
+holidayName('2026-08-16', { uf: 'SC' }); // 'Dia do Estado de Santa Catarina'
+```
+
 `uf` and `city` must agree: a capital belongs to exactly one UF, so
 `holidays(2026, { uf: 'RJ', city: 'São Paulo' })` throws a `RangeError` instead of silently mixing
 RJ state rules with São Paulo municipal rules. Matching is case- and accent-insensitive.

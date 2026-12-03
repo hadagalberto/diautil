@@ -6,7 +6,7 @@
  * excluded. where an annual decree merely moves the observance, the canonical
  * legal date is stored and the exception noted.
  */
-import { stateEaster, stateFixed } from './factory.js';
+import { stateEaster, stateFixed, stateTransferToNextSunday } from './factory.js';
 import type { UF } from './geo.js';
 import type { HolidayRule } from './types.js';
 
@@ -532,29 +532,49 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   ],
 
   SC: [
-    // Lei nº 10.306/1996, alterada pelas Leis nº 12.906/2004 e 13.408/2005,
-    // consolidada pela Lei nº 18.531, de 05/12/2022 — fetched.
+    // Lei nº 12.906, de 22/01/2004 (DO 17.320 de 22/01/2004) rewrote art. 1º of
+    // Lei 10.306/1996: "É considerada data magna do Estado o dia 11 de agosto,
+    // Dia do Estado de Santa Catarina, e dia de Santa Catarina de Alexandria,
+    // dia 25 de novembro." Feriado civil por força da Lei federal nº 9.093/1995,
+    // art. 1º, II. First 11/08 under it: 2004 (observed on the date itself:
+    // its art. 3º revoked the transfer rule of Lei 11.213/1999).
+    // Lei nº 13.408, de 15/07/2005 (DO 17.680, in force on publication) added:
+    // "Sempre que o dia 11 de agosto e o dia 25 de novembro coincidirem com
+    // dias úteis da semana, os feriados e os eventos alusivos às datas serão
+    // transferidos para o domingo subseqüente." → transfer from 2005.
+    // Consolidated by Lei nº 18.531, de 05/12/2022 (annex keeps the transfer).
     // https://leis.alesc.sc.gov.br/ato-normativo/14581
-    stateFixed('SC', {
+    // https://leis.alesc.sc.gov.br/html/2005/13408_2005_lei.html
+    stateTransferToNextSunday('SC', {
       id: 'dia-do-estado',
       month: 8,
       day: 11,
       namePt: 'Dia do Estado de Santa Catarina',
       nameEn: 'Santa Catarina State Day',
-      law: 'Lei nº 10.306, de 26 de dezembro de 1996; Lei nº 18.531, de 5 de dezembro de 2022',
+      law: 'Lei nº 12.906, de 22 de janeiro de 2004 (data magna; Lei federal nº 9.093/1995, art. 1º, II); Lei nº 13.408, de 15 de julho de 2005 (transferência para o domingo); Lei nº 18.531, de 5 de dezembro de 2022',
       source: 'https://leis.alesc.sc.gov.br/ato-normativo/14581',
-      note: 'Transferido para o domingo seguinte quando cai em dia útil; data legal canônica 11/08.',
+      since: 2004,
+      transferPeriods: [{ since: 2005 }],
+      note: 'Data legal canônica 11/08. Desde 2005 (Lei nº 13.408/2005), quando cai de segunda a sábado é observado no domingo seguinte.',
     }),
-    // Mesma cadeia normativa. https://leis.alesc.sc.gov.br/ato-normativo/11819
-    stateFixed('SC', {
+    // Lei nº 10.306, de 26/12/1996 (D.O. 15.582 de 26/12/1996): "Fica
+    // instituído o dia 25 de novembro como a data magna do Estado de Santa
+    // Catarina." → first occurrence 1997 (feriado via Lei federal 9.093/1995).
+    // Transfer periods: Lei nº 11.213, de 11/11/1999 (DO 16.290 de 12/11/1999)
+    // added the Sunday transfer for 25/11 → 1999-2003; Lei 12.906/2004 art. 3º
+    // revoked it (2004 observed on the date); Lei 13.408/2005 → from 2005.
+    // https://leis.alesc.sc.gov.br/ato-normativo/11819
+    stateTransferToNextSunday('SC', {
       id: 'santa-catarina-alexandria',
       month: 11,
       day: 25,
       namePt: 'Dia de Santa Catarina de Alexandria',
       nameEn: 'Saint Catherine of Alexandria Day',
-      law: 'Lei nº 10.306, de 26 de dezembro de 1996; Lei nº 18.531, de 5 de dezembro de 2022',
+      law: 'Lei nº 10.306, de 26 de dezembro de 1996 (data magna; Lei federal nº 9.093/1995, art. 1º, II); Lei nº 11.213, de 11 de novembro de 1999; Lei nº 12.906, de 22 de janeiro de 2004; Lei nº 13.408, de 15 de julho de 2005; Lei nº 18.531, de 5 de dezembro de 2022',
       source: 'https://leis.alesc.sc.gov.br/ato-normativo/11819',
-      note: 'Transferido para o domingo seguinte quando cai em dia útil; data legal canônica 25/11.',
+      since: 1997,
+      transferPeriods: [{ since: 1999, until: 2003 }, { since: 2005 }],
+      note: 'Data legal canônica 25/11. Observado no domingo seguinte quando cai de segunda a sábado em 1999–2003 (Lei nº 11.213/1999) e desde 2005 (Lei nº 13.408/2005).',
     }),
   ],
 

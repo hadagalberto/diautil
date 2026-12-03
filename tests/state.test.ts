@@ -35,7 +35,10 @@ const EXPECTED_2026: Readonly<Record<UF, readonly string[]>> = {
   RO: ['2026-01-04', '2026-06-18'],
   RR: ['2026-10-05'],
   RS: ['2026-09-20'],
-  SC: ['2026-08-11', '2026-11-25'],
+  // P1-3: corrected. Lei nº 13.408/2005 moves 11/08 and 25/11 to the following
+  // Sunday when they fall on a weekday: Tue 2026-08-11 → Sun 2026-08-16 and
+  // Wed 2026-11-25 → Sun 2026-11-29 (https://leis.alesc.sc.gov.br/ato-normativo/14581).
+  SC: ['2026-08-16', '2026-11-29'],
   SE: ['2026-07-08'],
   SP: ['2026-07-09'],
   TO: ['2026-08-15', '2026-09-08', '2026-10-05'],

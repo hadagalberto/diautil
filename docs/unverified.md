@@ -16,35 +16,35 @@ with the legal text.
 Counts are verified rules included in the library. `0` is either a documented absence of a
 dedicated feriado (MG, PR) or a structural fact (Brasília is not a municipality).
 
-| UF  | Capital        | State rules | Municipal rules | Note                                                          |
-| --- | -------------- | ----------: | --------------: | ------------------------------------------------------------- |
-| AC  | Rio Branco     |           6 |               0 | 28/12 moved here: no official law text found.                 |
-| AL  | Maceió         |           4 |               5 |                                                               |
-| AM  | Manaus         |           1 |               6 |                                                               |
-| AP  | Macapá         |           2 |               0 | Several state-law numbers unverified; 08/12 moved here.       |
-| BA  | Salvador       |           1 |               2 | State basis is the state constitution.                        |
-| CE  | Fortaleza      |           1 |               4 | Data magna is 25/03, not 19/03.                               |
-| DF  | Brasília       |           5 |               0 | DF district law; no municipality exists.                      |
-| ES  | Vitória        |           1 |               4 |                                                               |
-| GO  | Goiânia        |           2 |               3 | Dia do Servidor is not a feriado; Lei 701/1956 moved here.    |
-| MA  | São Luís       |           2 |               3 | Corpus Christi legally a feriado, administratively contested. |
-| MG  | Belo Horizonte |           0 |               4 | No state feriado beyond national Tiradentes.                  |
-| MS  | Campo Grande   |           1 |               2 | Lei 3.901/2001 (13/06) moved here.                            |
-| MT  | Cuiabá         |           1 |               3 |                                                               |
-| PA  | Belém          |           1 |               0 | Enabling municipal law numbers not located; all moved here.   |
-| PB  | João Pessoa    |           1 |               2 |                                                               |
-| PE  | Recife         |           1 |               4 | Current law is 16.241/2017, not revoked 16.059/2017.          |
-| PI  | Teresina       |           1 |               5 |                                                               |
-| PR  | Curitiba       |           0 |               2 | Official state calendar lists only national feriados.         |
-| RJ  | Rio de Janeiro |           4 |               1 | Corpus Christi state holiday since 2025.                      |
-| RN  | Natal          |           1 |               2 | Padroeira date not confirmed at municipal level.              |
-| RO  | Porto Velho    |           2 |               3 |                                                               |
-| RR  | Boa Vista      |           1 |               0 | Leis 104/1984 and 1.705/2016 moved here.                      |
-| RS  | Porto Alegre   |           1 |               4 | City anniversary explicitly **not** a holiday.                |
-| SC  | Florianópolis  |           2 |               4 | State dates transferable to Sunday by law.                    |
-| SE  | Aracaju        |           1 |               2 | Commonly cited state law number unverified.                   |
-| SP  | São Paulo      |           1 |               4 |                                                               |
-| TO  | Palmas         |           3 |               4 |                                                               |
+| UF  | Capital        | State rules | Municipal rules | Note                                                           |
+| --- | -------------- | ----------: | --------------: | -------------------------------------------------------------- |
+| AC  | Rio Branco     |           6 |               0 | 28/12 moved here: no official law text found.                  |
+| AL  | Maceió         |           4 |               5 |                                                                |
+| AM  | Manaus         |           1 |               6 |                                                                |
+| AP  | Macapá         |           2 |               0 | Several state-law numbers unverified; 08/12 moved here.        |
+| BA  | Salvador       |           1 |               2 | State basis is the state constitution.                         |
+| CE  | Fortaleza      |           1 |               4 | Data magna is 25/03, not 19/03.                                |
+| DF  | Brasília       |           5 |               0 | DF district law; no municipality exists.                       |
+| ES  | Vitória        |           1 |               4 |                                                                |
+| GO  | Goiânia        |           2 |               3 | Dia do Servidor is not a feriado; Lei 701/1956 moved here.     |
+| MA  | São Luís       |           2 |               3 | Corpus Christi legally a feriado, administratively contested.  |
+| MG  | Belo Horizonte |           0 |               4 | No state feriado beyond national Tiradentes.                   |
+| MS  | Campo Grande   |           1 |               2 | Lei 3.901/2001 (13/06) moved here.                             |
+| MT  | Cuiabá         |           1 |               3 |                                                                |
+| PA  | Belém          |           1 |               0 | Enabling municipal law numbers not located; all moved here.    |
+| PB  | João Pessoa    |           1 |               2 |                                                                |
+| PE  | Recife         |           1 |               4 | Current law is 16.241/2017, not revoked 16.059/2017.           |
+| PI  | Teresina       |           1 |               5 |                                                                |
+| PR  | Curitiba       |           0 |               2 | Official state calendar lists only national feriados.          |
+| RJ  | Rio de Janeiro |           4 |               1 | Corpus Christi state holiday since 2025.                       |
+| RN  | Natal          |           1 |               2 | Padroeira date not confirmed at municipal level.               |
+| RO  | Porto Velho    |           2 |               3 |                                                                |
+| RR  | Boa Vista      |           1 |               0 | Leis 104/1984 and 1.705/2016 moved here.                       |
+| RS  | Porto Alegre   |           1 |               4 | City anniversary explicitly **not** a holiday.                 |
+| SC  | Florianópolis  |           2 |               4 | State dates move to Sunday by law (modelled, Lei 13.408/2005). |
+| SE  | Aracaju        |           1 |               2 | Commonly cited state law number unverified.                    |
+| SP  | São Paulo      |           1 |               4 |                                                                |
+| TO  | Palmas         |           3 |               4 |                                                                |
 
 **Total: 47 state rules + 73 municipal rules = 120 verified subnational rules.**
 
