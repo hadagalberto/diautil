@@ -1,29 +1,38 @@
 /**
- * Build the CLI once before the test suite runs.
+ * Build the package once before the test suite runs.
  *
- * Uses the tsup API directly instead of deriving npm's location from
- * `process.execPath` — that path differs across Node installers (notably on
- * GitHub Actions ubuntu runners) and breaks the CLI tests on node 22.
- * `process.execPath` is still used by the tests to spawn `dist/cli.js`, which
- * is portable across ubuntu, windows and macos.
+ * Uses the tsup API with the entries of tsup.config.ts instead of deriving
+ * npm's location from `process.execPath` — that path differs across Node
+ * installers (notably on GitHub Actions ubuntu runners). The CLI tests spawn
+ * `dist/cli.js`; the package-exports and bundle-size tests pack and bundle the
+ * library entry, so both entries are rebuilt here.
  */
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'tsup';
+import configs from '../tsup.config.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export async function setup(): Promise<void> {
-  await build({
-    // Do not auto-load tsup.config.ts: its `clean: true` would wipe the rest
-    // of dist, and its index entry is irrelevant to the CLI tests.
-    config: false,
-    clean: false,
-    entry: { cli: resolve(repoRoot, 'src/cli.ts') },
-    outDir: resolve(repoRoot, 'dist'),
-    format: ['esm'],
-    target: 'node20',
-    sourcemap: true,
-    banner: { js: '#!/usr/bin/env node' },
-  });
+  const list = Array.isArray(configs) ? configs : [configs];
+  for (const config of list) {
+    if (typeof config === 'function') {
+      throw new TypeError('tsup.config.ts must export plain option objects');
+    }
+    const entry = Object.fromEntries(
+      Object.entries(config.entry as Record<string, string>).map(([name, file]) => [
+        name,
+        resolve(repoRoot, file),
+      ]),
+    );
+    await build({
+      ...config,
+      // Do not let tsup load the config file again; the options are passed here.
+      config: false,
+      entry,
+      outDir: resolve(repoRoot, 'dist'),
+      silent: true,
+    });
+  }
 }
