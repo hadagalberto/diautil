@@ -2,7 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { CLI_COMMANDS, CLI_OPTIONS, buildHelp } from '../src/cli-options.js';
+import {
+  CLI_COMMANDS,
+  CLI_OPTIONS,
+  buildHelp,
+  isCliCommand,
+  optionTakesValue,
+} from '../src/cli-options.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = join(repoRoot, 'dist', 'cli.js');
@@ -331,5 +337,19 @@ describe('CLI help generated from the option table (plan item P3-12)', () => {
   it('supports the b3 calendar', () => {
     expect(runCli(['util', '2026-12-31', '--calendario', 'b3']).stdout).toContain('não é dia útil');
     expect(runCli(['util', '2026-12-31', '--calendario', 'b3', '--uf', 'SP']).status).toBe(1);
+  });
+});
+
+describe('CLI option table helpers', () => {
+  it('knows which names are commands', () => {
+    expect(isCliCommand('soma')).toBe(true);
+    expect(isCliCommand('somar')).toBe(false);
+    expect(isCliCommand('toString')).toBe(false);
+  });
+
+  it('knows which options take a value', () => {
+    expect(optionTakesValue('--uf')).toBe(true);
+    expect(optionTakesValue('--json')).toBe(false);
+    expect(optionTakesValue('--nope')).toBe(false);
   });
 });
