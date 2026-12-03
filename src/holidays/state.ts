@@ -10,12 +10,17 @@ import { stateEaster, stateFixed, stateTransferToNextSunday } from './factory.js
 import type { UF } from './geo.js';
 import type { HolidayRule } from './types.js';
 
+// Citations and URLs shared by several rules below.
+const SOURCE_DF = 'https://www.sinj.df.gov.br/sinj/Norma/18459/Lei_72_27_12_1989.html';
+const LAW_DF = 'Lei nº 72, de 27 de dezembro de 1989, parágrafo único';
+const SOURCE_GO = 'https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/100979';
+
 /** Verified state holiday rules, keyed by federative unit. */
 export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   AC: [
     // Lei nº 3.137, de 27/06/2016 — ALEAC (texto da lei); transferência prevista
     // na Lei nº 2.126/2009. https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/7141
-    stateFixed('AC', {
+    /* @__PURE__ */ stateFixed('AC', {
       id: 'catolico',
       // Lei nº 3.137, de 28/06/2016 (DOE nº 11.835 de 28/06/2016; vigência na publicação),
       // art. 1º: "Fica instituído o Dia Estadual do Católico [...] 20 de janeiro";
@@ -31,7 +36,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 1.538, de 29/01/2004 — ALEAC (texto da lei).
     // https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/5497
-    stateFixed('AC', {
+    /* @__PURE__ */ stateFixed('AC', {
       id: 'evangelico',
       // Lei nº 1.538, de 29/01/2004 (DOE nº 8.719 de 30/01/2004): "Fica instituído feriado
       // [...] o dia 23 de janeiro"; 23/01/2004 já passara → 2005.
@@ -45,7 +50,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 1.411, de 14/09/2001 — ALEAC (texto da lei).
     // https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/5382
-    stateFixed('AC', {
+    /* @__PURE__ */ stateFixed('AC', {
       id: 'mulher',
       // Lei nº 1.411, de 14/09/2001 (DOE nº 8.117 de 17/09/2001): "Fica considerado o dia 8
       // de março [...] feriado estadual" → 2002.
@@ -59,7 +64,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 14, de 02/09/1964 — Legisla-e/Aleac (texto da lei).
     // https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/8231
-    stateFixed('AC', {
+    /* @__PURE__ */ stateFixed('AC', {
       id: 'aniversario',
       // Lei nº 14, de 02/09/1964 (DOE nº 67 de 12/09/1964): "É considerado feriado estadual
       // o dia 15 de junho"; 15/06/1964 já passara → 1965.
@@ -73,7 +78,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 243, de 04/12/1968 — ALEAC (texto da lei).
     // https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/7592
-    stateFixed('AC', {
+    /* @__PURE__ */ stateFixed('AC', {
       id: 'amazonia',
       // Lei nº 243, de 04/12/1968 (DOE nº 540 de 10/12/1968), art. 2º: "É considerado
       // feriado estadual o dia 5 de setembro" → 1969.
@@ -87,7 +92,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 57, de 14/12/1965 — ALEAC (texto da lei).
     // https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/7943
-    stateFixed('AC', {
+    /* @__PURE__ */ stateFixed('AC', {
       id: 'tratado-petropolis',
       // Lei nº 57, de 14/12/1965 (DOE nº 176 de 22/12/1965): "Fica considerado o dia 17 de
       // novembro [...] feriado estadual" → 1966.
@@ -105,7 +110,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   AL: [
     // Lei nº 5.508, de 07/07/1993 — SAPL/Alesc (norma e texto original).
     // https://sapl.al.al.leg.br/norma/3363
-    stateFixed('AL', {
+    /* @__PURE__ */ stateFixed('AL', {
       id: 'sao-joao',
       // Lei nº 5.508, de 07/07/1993 (DOE 08/07/1993), art. 1º: "Fica considerado Feriado
       // Estadual, o dia 24 de junho"; 24/06/1993 já passara → 1994.
@@ -119,7 +124,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 5.509, de 07/07/1993 — SAPL/Alesc.
     // https://sapl.al.al.leg.br/norma/3364
-    stateFixed('AL', {
+    /* @__PURE__ */ stateFixed('AL', {
       id: 'sao-pedro',
       // Lei nº 5.509, de 07/07/1993 (DOE 08/07/1993), art. 1º: "Fica considerado Feriado
       // Estadual, o dia 29 de junho" → 1994.
@@ -133,7 +138,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Norma vigente localizada: Lei nº 9.358, de 26/08/2024 — SAPL/Alesc.
     // https://sapl.al.al.leg.br/norma/3117
-    stateFixed('AL', {
+    /* @__PURE__ */ stateFixed('AL', {
       id: 'emancipacao',
       // Início não verificado: a Lei 9.358/2024 redeclara o feriado; a justificativa
       // oficial do PL 960/2024 aponta a Lei nº 5.724/1995, cujo texto não foi localizado.
@@ -148,7 +153,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 7.530, de 08/08/2013 — SAPL/Alesc.
     // https://sapl.al.al.leg.br/norma/561
-    stateFixed('AL', {
+    /* @__PURE__ */ stateFixed('AL', {
       id: 'evangelico',
       // Início não verificado: na Lei 7.530/2013 publicada, o art. 2º (feriado) foi VETADO;
       // a promulgação da derrubada do veto não foi localizada em fonte oficial. Ver
@@ -165,7 +170,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   AM: [
     // Lei nº 25, de 21/12/1977 (Lei Promulgada).
     // https://legisla.imprensaoficial.am.gov.br/diario_am/12/1977/12/8777
-    stateFixed('AM', {
+    /* @__PURE__ */ stateFixed('AM', {
       id: 'elevacao-provincia',
       // Lei nº 25, de 21/12/1977 (DOE 21/12/1977), art. 1º: "É feriado estadual o dia 05 de
       // setembro" → 1978.
@@ -182,7 +187,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   AP: [
     // Lei nº 667, de 16/04/2002, art. 1º, parágrafo único — fetched from eLegis.
     // https://elegis.al.ap.leg.br/portal/legislacao/649
-    stateFixed('AP', {
+    /* @__PURE__ */ stateFixed('AP', {
       id: 'sao-jose',
       // Lei nº 667/2002, art. 1º, parágrafo único (veto derrubado, publicado no DOE nº
       // 2.802 de 11/06/2002): "O dia 19 de março [...] é considerado feriado em todo Estado
@@ -197,7 +202,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Constituição do Estado do Amapá, art. 355.
     // https://www.al.ap.gov.br/constituicao_estadual_amapa.pdf
-    stateFixed('AP', {
+    /* @__PURE__ */ stateFixed('AP', {
       id: 'data-magna',
       // Constituição do Estado do Amapá, de 20/12/1991, art. 355 (texto original): "O dia
       // 13 de Setembro, data magna do Amapá, é feriado" → 1992. O Estado foi criado em 1988
@@ -215,7 +220,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   BA: [
     // Constituição do Estado da Bahia, art. 67, § 3º.
     // https://www.al.ba.gov.br/fserver/:imagensAlbanet:upload:Constituicao_EGBA_EC-36.pdf
-    stateFixed('BA', {
+    /* @__PURE__ */ stateFixed('BA', {
       id: 'independencia',
       // Constituição do Estado da Bahia, de 05/10/1989, art. 6º, § 3º (texto original): "O
       // Dois de Julho, data magna da Bahia [...] é feriado em todo território do Estado" →
@@ -233,7 +238,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   CE: [
     // Emenda Constitucional nº 73, de 01/12/2011 — Banco de Emendas/Alece.
     // https://belt.al.ce.gov.br/index.php/constituicao-do-ceara/emendas-a-constituicao-do-ceara/item/5643-emenda-constitucional-n-73-de-1-de-dezembro-de-2011-d-o-06-12-11
-    stateFixed('CE', {
+    /* @__PURE__ */ stateFixed('CE', {
       id: 'data-magna',
       // EC nº 73, de 01/12/2011 (DO 06/12/2011): "O dia 25 de março fica estabelecido como
       // data magna do Estado do Ceará"; feriado civil pela Lei federal nº 9.093/1995, art.
@@ -253,7 +258,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   DF: [
     // Lei nº 72, de 27/12/1989, art. 1º, I — fetched from SINJ.
     // https://www.sinj.df.gov.br/sinj/Norma/18459/Lei_72_27_12_1989.html
-    stateFixed('DF', {
+    /* @__PURE__ */ stateFixed('DF', {
       id: 'fundacao-brasilia',
       // Lei nº 72, de 27/12/1989 (DODF nº 245 de 28/12/1989), art. 1º: "São feriados no
       // Distrito Federal: I - o dia 21 de abril [...]" → 1990.
@@ -263,10 +268,10 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       namePt: 'Aniversário de Brasília',
       nameEn: 'Anniversary of Brasília',
       law: 'Lei nº 72, de 27 de dezembro de 1989, art. 1º, I',
-      source: 'https://www.sinj.df.gov.br/sinj/Norma/18459/Lei_72_27_12_1989.html',
+      source: SOURCE_DF,
     }),
     // Lei nº 72, de 27/12/1989, art. 1º, II. (same official source)
-    stateFixed('DF', {
+    /* @__PURE__ */ stateFixed('DF', {
       id: 'padroeira-brasilia',
       // Lei nº 72, de 27/12/1989 (DODF 28/12/1989), art. 1º, II → 1990.
       since: 1990,
@@ -275,10 +280,10 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       namePt: 'Nossa Senhora Aparecida, Padroeira de Brasília',
       nameEn: 'Our Lady of Aparecida, Patron Saint of Brasília',
       law: 'Lei nº 72, de 27 de dezembro de 1989, art. 1º, II',
-      source: 'https://www.sinj.df.gov.br/sinj/Norma/18459/Lei_72_27_12_1989.html',
+      source: SOURCE_DF,
     }),
     // Lei nº 72, de 27/12/1989, parágrafo único. (same official source)
-    stateEaster('DF', {
+    /* @__PURE__ */ stateEaster('DF', {
       id: 'sexta-feira-santa',
       // Lei nº 72, de 27/12/1989 (DODF 28/12/1989), parágrafo único: "São, igualmente
       // feriados, a Sexta-feira da Paixão e Corpus Christi" → 1990.
@@ -286,23 +291,23 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       offset: -2,
       namePt: 'Sexta-feira da Paixão',
       nameEn: 'Good Friday',
-      law: 'Lei nº 72, de 27 de dezembro de 1989, parágrafo único',
-      source: 'https://www.sinj.df.gov.br/sinj/Norma/18459/Lei_72_27_12_1989.html',
+      law: LAW_DF,
+      source: SOURCE_DF,
     }),
     // Lei nº 72, de 27/12/1989, parágrafo único. (same official source)
-    stateEaster('DF', {
+    /* @__PURE__ */ stateEaster('DF', {
       id: 'corpus-christi',
       // Lei nº 72, de 27/12/1989 (DODF 28/12/1989), parágrafo único → 1990.
       since: 1990,
       offset: 60,
       namePt: 'Corpus Christi',
       nameEn: 'Corpus Christi',
-      law: 'Lei nº 72, de 27 de dezembro de 1989, parágrafo único',
-      source: 'https://www.sinj.df.gov.br/sinj/Norma/18459/Lei_72_27_12_1989.html',
+      law: LAW_DF,
+      source: SOURCE_DF,
     }),
     // Lei nº 963, de 04/12/1995 (não Lei 2.102/1998, como em fontes terceiras).
     // https://www.sinj.df.gov.br/sinj/Norma/48922/Lei_963_04_12_1995.html
-    stateFixed('DF', {
+    /* @__PURE__ */ stateFixed('DF', {
       id: 'evangelico',
       // Lei nº 963, de 04/12/1995 (DODF nº 242 de 18/12/1995): "Fica instituído [...]
       // feriado no dia 30 de novembro" → 1996.
@@ -319,7 +324,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   ES: [
     // Lei nº 11.010, de 03/07/2019, art. 1º e parágrafo único — fetched.
     // https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI110102019.html
-    stateEaster('ES', {
+    /* @__PURE__ */ stateEaster('ES', {
       id: 'penha',
       // Lei nº 11.010, de 03/07/2019 (DO 04/07/2019; vigência na publicação). A data de
       // 2019 (29/04) já passara → 2020.
@@ -335,7 +340,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   GO: [
     // Lei nº 20.756, de 28/01/2020, art. 269, II, 'a' — fetched from Casa Civil.
     // https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/100979
-    stateFixed('GO', {
+    /* @__PURE__ */ stateFixed('GO', {
       id: 'fundacao-goias',
       // Início não verificado: a Lei 20.756/2020 consolida feriado mais antigo (Leis
       // 10.460/1988, 9.990/1986, 8.400/1978; ementa da Lei nº 361/1910 "Considera feriado
@@ -345,11 +350,11 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       namePt: 'Fundação da Cidade de Goiás',
       nameEn: 'Foundation of the City of Goiás',
       law: 'Lei nº 20.756, de 28 de janeiro de 2020, art. 269, II, "a"',
-      source: 'https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/100979',
+      source: SOURCE_GO,
       note: 'Transferível por decreto; data legal canônica 26/07.',
     }),
     // Lei nº 20.756, de 28/01/2020, art. 269, II, 'b'. (same official source)
-    stateFixed('GO', {
+    /* @__PURE__ */ stateFixed('GO', {
       id: 'pedra-fundamental-goiania',
       // Início não verificado: a Lei 20.756/2020 consolida feriado já presente na Lei nº
       // 8.400/1978 e possivelmente na Lei nº 4.100/1962 (texto indisponível). Ver
@@ -359,14 +364,14 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       namePt: 'Lançamento da pedra fundamental de Goiânia',
       nameEn: 'Laying of the Foundation Stone of Goiânia',
       law: 'Lei nº 20.756, de 28 de janeiro de 2020, art. 269, II, "b"',
-      source: 'https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/100979',
+      source: SOURCE_GO,
     }),
   ],
 
   MA: [
     // Lei nº 2.457, de 02/10/1964, art. 1º.
     // http://arquivos.al.ma.leg.br:8080/ged/legislacao/LEI_2457
-    stateFixed('MA', {
+    /* @__PURE__ */ stateFixed('MA', {
       id: 'adesao-independencia',
       // Lei nº 2.457, de 02/10/1964, art. 1º: "É feriado estadual o dia 28 de julho";
       // 28/07/1964 já passara → 1965.
@@ -380,7 +385,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 11.539, de 21/09/2021 — ALEMA (repositório oficial de leis).
     // https://arquivos.al.ma.leg.br:8443/ged/legislacao/LEI_11539
-    stateEaster('MA', {
+    /* @__PURE__ */ stateEaster('MA', {
       id: 'corpus-christi',
       // Lei nº 11.539, de 21/09/2021 (vigência na publicação). Corpus Christi de 2021
       // (03/06) já passara → 2022.
@@ -402,7 +407,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   MS: [
     // Lei nº 10, de 29/10/1979 (denominação alterada pela Lei nº 5.412/2019).
     // https://al.ms.gov.br/upload/Pdf/LeiseResolu%C3%A7%C3%B5esdeConcess%C3%B5esdaALEMS.pdf
-    stateFixed('MS', {
+    /* @__PURE__ */ stateFixed('MS', {
       id: 'criacao-estado',
       // Lei nº 10, de 29/10/1979 (D.O. nº 208 de 29/10/1979), número e data na tabela
       // oficial da ALEMS; texto da lei não lido. 11/10/1979 é anterior à lei → 1980. O
@@ -422,7 +427,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   MT: [
     // Lei nº 7.879, de 27/12/2002 — ALMT (norma jurídica, texto original).
     // https://www.al.mt.gov.br/norma-juridica/urn:lex:br;mato.grosso:estadual:lei.ordinaria:2002-12-27;7879/ficha-tecnica
-    stateFixed('MT', {
+    /* @__PURE__ */ stateFixed('MT', {
       id: 'consciencia-negra',
       // Lei nº 7.879, de 27/12/2002 → 2003 (valor de milestone anterior; portal da ALMT
       // inacessível em 2026-12-03, texto não relido). Ver docs/unverified.md.
@@ -440,7 +445,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   PA: [
     // Lei nº 5.999, de 10/09/1996 — Alepa (banco de leis, texto original).
     // https://bancodeleis.alepa.pa.gov.br/arquivos/lei5999_1996_93239.pdf
-    stateFixed('PA', {
+    /* @__PURE__ */ stateFixed('PA', {
       id: 'adesao-independencia',
       // Lei nº 37, de 29/11/1947 (DO 30/11/1947): "É considerado feriado estadual o dia 15
       // de agôsto [...]" → 1948. Redeclarado pela Lei nº 5.999/1996, art. 1º.
@@ -457,7 +462,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   PB: [
     // Lei Ordinária nº 10.601, de 16/12/2015 — fetched from SAPL/ALPB.
     // https://sapl.al.pb.leg.br/norma/11988
-    stateFixed('PB', {
+    /* @__PURE__ */ stateFixed('PB', {
       id: 'data-magna',
       // Lei nº 3.489, de 30/08/1967 (DO 03/09/1967), art. 2º: "São considerados feriados
       // estaduais o 5 de agôsto [...]" → 1968. A Lei 10.601/2015 revogou esse art. 2º e
@@ -476,7 +481,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     // Lei nº 16.241, de 14/12/2017, art. 49 — fetched. Consolida (e revoga) a Lei 16.059/2017,
     // que criou o feriado; a redação foi mantida sem lacuna.
     // https://legis.alepe.pe.gov.br/?lo162412017
-    stateFixed('PE', {
+    /* @__PURE__ */ stateFixed('PE', {
       id: 'data-magna',
       // Lei nº 16.059, de 08/06/2017 (DOE 09/06/2017), art. 1º: "Fica instituído o dia 6 de
       // março como Data Magna e feriado civil"; 06/03/2017 já passara → 2018. Texto atual:
@@ -495,7 +500,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
 
   PI: [
     // Lei nº 176, de 30/08/1937. https://sapl.al.pi.leg.br/norma/5849
-    stateFixed('PI', {
+    /* @__PURE__ */ stateFixed('PI', {
       id: 'dia-do-piauí',
       // Lei nº 176, de 30/08/1937 (DO nº 196 de 01/09/1937), art. 1º: "19 de Outubro será
       // feriado estadual" → 1937.
@@ -516,7 +521,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   RJ: [
     // Lei nº 5.243, de 14/05/2008 (Alerj; ADI 4131-2 pendente).
     // http://alerjln1.alerj.rj.gov.br/contlei.nsf/f25edae7e64db53b032564fe005262ef/063f7c027766eab48325744a007a4ab0
-    stateEaster('RJ', {
+    /* @__PURE__ */ stateEaster('RJ', {
       id: 'terca-carnaval',
       // Lei nº 5.243, de 14/05/2008 (DO 15/05/2008): "Fica instituído [...] a terça-feira
       // de Carnaval como feriado estadual" → 2009.
@@ -530,7 +535,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 5.198, de 05/03/2008 — fetched from Alerj.
     // http://alerjln1.alerj.rj.gov.br/contlei.nsf/b24a2da5a077847c032564f4005d4bf2/1baf90ca125ff96f8325740a00776600?OpenDocument
-    stateFixed('RJ', {
+    /* @__PURE__ */ stateFixed('RJ', {
       id: 'sao-jorge',
       // Lei nº 5.198, de 05/03/2008 (DO 06/03/2008): "Fica instituído como feriado estadual
       // o dia 23 de abril" → 2008.
@@ -545,7 +550,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 4.007, de 11/11/2002 (constitucionalidade confirmada pelo TJ-RJ).
     // http://alerjln1.alerj.rj.gov.br/contlei.nsf/cd6452c69efb093e03256b2a0061e63d/80a541c3a5a9d63183256c7d0057bf25?OpenDocument
-    stateFixed('RJ', {
+    /* @__PURE__ */ stateFixed('RJ', {
       id: 'zumbi',
       // Lei nº 4.007, de 11/11/2002 (publicada em 14/11/2002): "Fica instituído o dia 20 de
       // novembro [...] como feriado Estadual"; 20/11/2002 é posterior → 2002.
@@ -560,7 +565,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     }),
     // Lei nº 11.002, de 22/10/2025 (ADI 7898 julgada improcedente).
     // http://alerjln1.alerj.rj.gov.br/contlei.nsf/c8aa0900025feef6032564ec0060dfff/46837e4d22b01f3503258d2c0048abda?OpenDocument
-    stateEaster('RJ', {
+    /* @__PURE__ */ stateEaster('RJ', {
       id: 'corpus-christi',
       // Lei nº 11.002, de 22/10/2025 (DO nº 196 de 23/10/2025). Corpus Christi de 2025
       // (19/06) já passara → 2026.
@@ -577,7 +582,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   RN: [
     // Lei Ordinária nº 8.913, de 06/12/2006 — ALRN (texto original).
     // https://www.al.rn.leg.br/storage/legislacao//arq5064574f632ec.pdf
-    stateFixed('RN', {
+    /* @__PURE__ */ stateFixed('RN', {
       id: 'protomartires',
       // Lei nº 8.913, de 06/12/2006 (DOE nº 11.370 de 07/12/2006): "É declarado feriado
       // estadual o dia 03 de outubro" → 2007.
@@ -593,7 +598,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
 
   RO: [
     // Lei nº 2.291, de 22/04/2010. https://sapl.al.ro.leg.br/norma/4958
-    stateFixed('RO', {
+    /* @__PURE__ */ stateFixed('RO', {
       id: 'instalacao-estado',
       // Decreto-Lei nº 39, de 31/12/1982 ("passando esta data a ser considerada feriado
       // estadual"), publicado no DO nº 240 de 06/01/1983 (carimbo no original, Casa Civil
@@ -608,7 +613,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       source: 'https://sapl.al.ro.leg.br/norma/4958',
     }),
     // Lei nº 1.026, de 20/12/2001. https://sapl.al.ro.leg.br/norma/3003
-    stateFixed('RO', {
+    /* @__PURE__ */ stateFixed('RO', {
       id: 'evangelico',
       // Lei nº 1.026, de 20/12/2001 (DO nº 4.888 de 21/12/2001) → 2002. Declarada
       // inconstitucional pelo STF na ADI 3940 (Plenário, sessão virtual 13–19/03/2020,
@@ -627,7 +632,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   RR: [
     // Constituição do Estado de Roraima, art. 9º (1991).
     // https://sapl.al.rr.leg.br/ta/564/text
-    stateFixed('RR', {
+    /* @__PURE__ */ stateFixed('RR', {
       id: 'data-magna',
       // Constituição do Estado de Roraima, de 31/12/1991, art. 9º (texto original): "Cinco
       // de outubro, data magna de Roraima, é feriado" → 1992.
@@ -644,7 +649,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   RS: [
     // Constituição do Estado do RS, art. 6º, § 1º (EC nº 83/2023); Decreto nº 36.180/1995.
     // https://www.al.rs.gov.br/legis/M010/M0100099.ASP?Hid_Tipo=TEXTO&Hid_IDNorma=11624
-    stateFixed('RS', {
+    /* @__PURE__ */ stateFixed('RS', {
       id: 'data-magna',
       // CE-RS 1989, art. 6º (data magna em 20/09) + Lei federal nº 9.093, de 12/09/1995,
       // art. 1º, II (data magna estadual é feriado civil); Decreto nº 36.180, de
@@ -675,7 +680,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     // Consolidated by Lei nº 18.531, de 05/12/2022 (annex keeps the transfer).
     // https://leis.alesc.sc.gov.br/ato-normativo/14581
     // https://leis.alesc.sc.gov.br/html/2005/13408_2005_lei.html
-    stateTransferToNextSunday('SC', {
+    /* @__PURE__ */ stateTransferToNextSunday('SC', {
       id: 'dia-do-estado',
       month: 8,
       day: 11,
@@ -694,7 +699,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
     // added the Sunday transfer for 25/11 → 1999-2003; Lei 12.906/2004 art. 3º
     // revoked it (2004 observed on the date); Lei 13.408/2005 → from 2005.
     // https://leis.alesc.sc.gov.br/ato-normativo/11819
-    stateTransferToNextSunday('SC', {
+    /* @__PURE__ */ stateTransferToNextSunday('SC', {
       id: 'santa-catarina-alexandria',
       month: 11,
       day: 25,
@@ -711,7 +716,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   SE: [
     // Constituição do Estado de Sergipe, art. 269 (EC nº 20/2000).
     // https://aleselegis.al.se.leg.br/Arquivo/Documents/legislacao/html/ce11989.html
-    stateFixed('SE', {
+    /* @__PURE__ */ stateFixed('SE', {
       id: 'emancipacao',
       // Constituição do Estado de Sergipe, de 05/10/1989, art. 269 (texto original: "Serão
       // feriados estaduais o dia 08 de julho e 24 de outubro"); a EC nº 20/2000 apenas
@@ -729,7 +734,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   SP: [
     // Lei nº 9.497, de 05/03/1997, art. 1º (Alesp).
     // https://www.al.sp.gov.br/legislacao/norma/9458
-    stateFixed('SP', {
+    /* @__PURE__ */ stateFixed('SP', {
       id: 'revolucao-constitucionalista',
       // Lei nº 9.497, de 05/03/1997, art. 1º: "Fica instituído, como feriado civil, o dia 9
       // (nove) de julho" → 1997.
@@ -746,7 +751,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
   TO: [
     // Lei nº 4.509, de 25/09/2024.
     // https://sapl.al.to.leg.br/media/sapl/public/normajuridica/2024/994/lei_4509-2024.pdf
-    stateFixed('TO', {
+    /* @__PURE__ */ stateFixed('TO', {
       id: 'senhor-do-bonfim',
       // Lei nº 4.509, de 25/09/2024 (DO nº 6.664 de 26/09/2024); 15/08/2024 já passara →
       // 2025.
@@ -760,7 +765,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
         'https://sapl.al.to.leg.br/media/sapl/public/normajuridica/2024/994/lei_4509-2024.pdf',
     }),
     // Lei nº 627, de 28/12/1993. https://www.al.to.leg.br/arquivos/6883.pdf
-    stateFixed('TO', {
+    /* @__PURE__ */ stateFixed('TO', {
       id: 'padroeira',
       // Lei nº 627, de 28/12/1993: "Fica instituído feriado estadual, o dia 08 (oito) de
       // setembro de cada ano" → 1994.
@@ -773,7 +778,7 @@ export const stateRulesByUF: Readonly<Record<UF, readonly HolidayRule[]>> = {
       source: 'https://www.al.to.leg.br/arquivos/6883.pdf',
     }),
     // Lei nº 098, de 17/11/1989. https://www.al.to.leg.br/arquivos/6358.pdf
-    stateFixed('TO', {
+    /* @__PURE__ */ stateFixed('TO', {
       id: 'criacao-estado',
       // Lei nº 098, de 17/11/1989: "É declarado feriado [...] o dia 05 (cinco) de outubro
       // de cada ano"; 05/10/1989 é anterior → 1990. O Estado foi criado pelo ADCT, art. 13

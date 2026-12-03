@@ -87,16 +87,17 @@ export function cityKey(value: string): string {
     .trim();
 }
 
-const capitalKeyToName = new Map<string, string>();
-const cityToUF = new Map<string, UF>();
-for (const uf of UF_LIST) {
-  const capital = CAPITAL_BY_UF[uf];
-  capitalKeyToName.set(cityKey(capital), capital);
-  cityToUF.set(cityKey(capital), uf);
-}
+// The lookup tables are built by calls marked pure, so bundlers drop them (and
+// the rule tables that depend on them) when only date utilities are imported.
+const capitalKeyToName: ReadonlyMap<string, string> = /* @__PURE__ */ new Map(
+  /* @__PURE__ */ UF_LIST.map((uf) => [cityKey(CAPITAL_BY_UF[uf]), CAPITAL_BY_UF[uf]]),
+);
+const cityToUF: ReadonlyMap<string, UF> = /* @__PURE__ */ new Map(
+  /* @__PURE__ */ UF_LIST.map((uf) => [cityKey(CAPITAL_BY_UF[uf]), uf]),
+);
 
 /** All 27 canonical capital names. */
-export const CAPITALS: readonly string[] = UF_LIST.map((uf) => CAPITAL_BY_UF[uf]);
+export const CAPITALS: readonly string[] = /* @__PURE__ */ UF_LIST.map((uf) => CAPITAL_BY_UF[uf]);
 
 /** Resolve a user-supplied city name to its canonical capital spelling. */
 export function canonicalCapital(value: string): string | undefined {

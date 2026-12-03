@@ -18,7 +18,10 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "diautil": ["./src/index.ts"]
+    }
   },
   "include": ["src", "tests", "*.ts"]
 }

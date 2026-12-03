@@ -19,7 +19,7 @@ import {
   type DateInput,
   type HolidayOptions,
   type UF,
-} from './index.js';
+} from 'diautil';
 
 const VERSION = '0.1.0';
 

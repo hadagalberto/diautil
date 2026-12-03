@@ -245,8 +245,8 @@ const pre1949Rules: readonly HolidayRule[] = [
   },
 ];
 
-export const nationalRules: readonly HolidayRule[] = [
-  ...pre1949Rules,
+// `concat` (marked pure) instead of an array spread keeps the table tree-shakable.
+export const nationalRules: readonly HolidayRule[] = /* @__PURE__ */ pre1949Rules.concat([
   {
     kind: 'fixed',
     id: 'new-year',
@@ -404,4 +404,4 @@ export const nationalRules: readonly HolidayRule[] = [
     since: MIN_YEAR,
     offset: 60,
   },
-];
+]);
