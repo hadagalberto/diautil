@@ -1,7 +1,53 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project does not publish to npm.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package is not published to npm yet;
+the README explains how to install it from source.
+
+## [Unreleased] — December 2026 improvements
+
+See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-by-item status.
+
+### Added
+
+- National holidays from 1931 (Decreto 19.488/1930 and later federal norms); `HOLIDAY_DATA_MIN_YEAR`
+  is 1931, and the holiday and business-day APIs throw `RangeError` for earlier years.
+- Election days as opt-in holidays of type `'election'` (Lei 4.737/1965, art. 380), from 1998,
+  with the 2020 dates moved by EC 107/2020.
+- One-year legal transfers: built-in 2020 overrides (SP Lei 17.264/2020, São Paulo city Decreto
+  59.450/2020, Porto Velho Decreto 16.943/2020) and `defineHolidayOverride`.
+- `defineMunicipality` registers municipalities beyond the 27 capitals by name and IBGE code.
+- `calendar: 'b3'`: the banking calendar plus 24/12 and the last business day of the year, from
+  2022, as listed on the B3 holiday page. `businessDays252(from, to)` counts banking business days
+  in `[from, to)`. The CLI accepts `--calendario b3`.
+- `transferToNextSunday` rule kind, `canonicalDate` on moved holidays, and `parity` in rule
+  metadata.
+- Installation from source in both READMEs.
+
+### Fixed
+
+- The banking calendar closes on Corpus Christi and, before 2003, on Finados, as the ANBIMA and
+  FEBRABAN lists do.
+- Santa Catarina 11/08 and 25/11 move to the following Sunday (Lei 13.408/2005).
+- Every state and municipal rule has the start year of its law (`since`), or is listed in
+  `docs/unverified.md`. Corrected start years include ES Penha 2020, RJ Corpus Christi 2026, MA
+  Corpus Christi 2022; Rondônia's evangélico day ends in 2019 (ADI 3940).
+- README examples used `toISO` on holidays; every README code block is now typechecked and run by
+  the tests, and `toISO` rejects invalid input.
+- CommonJS consumers get `.d.cts` declarations (`exports` has per-condition types).
+- The CLI help lists every option each command accepts, from the parser's own table; unknown
+  options are rejected, and a negative day count works in `soma`.
+
+### Changed
+
+- Tree-shaking: importing `toISO` or `easterSunday` no longer bundles the holiday tables. The ESM
+  build is not minified so that bundlers keep the `/* @__PURE__ */` annotations; the tarball has no
+  source maps, and `docs/unverified.md` is no longer shipped (it stays in the repository).
+- `package.json` has `repository`, `homepage` and `bugs`.
+- CI runs on ubuntu, windows and macos with Node 20, 22 and 24, checks the package with
+  `@arethetypeswrong/cli` and `publint`, and audits runtime dependencies. Dependabot is enabled.
+- Development dependency vitest upgraded to 4.1 (fixes the critical tinypool and cross-spawn
+  advisories).
 
 ## [Unreleased] — Milestone 6
 
