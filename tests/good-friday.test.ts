@@ -4,6 +4,8 @@ import {
   addBusinessDays,
   boletoDueDateAdjust,
   bankingHolidays,
+  calendarHolidays,
+  createCalendar,
   dayOfWeek,
   fromISO,
   holidays,
@@ -46,6 +48,24 @@ describe('Sexta-feira da Paixão — legal vs customary vs banking calendars', (
         toISO(holiday.date),
       ),
     ).not.toContain(GOOD_FRIDAY_2026);
+  });
+
+  it('closes the civil business-day calendar when includeCustomaryNational is set', () => {
+    expect(isBusinessDay(GOOD_FRIDAY_2026, { includeCustomaryNational: true })).toBe(false);
+    expect(toISO(addBusinessDays('2026-04-02', 1, { includeCustomaryNational: true }))).toBe(
+      '2026-04-06',
+    );
+    expect(
+      calendarHolidays(2026, { includeCustomaryNational: true }).map((holiday) =>
+        toISO(holiday.date),
+      ),
+    ).toContain(GOOD_FRIDAY_2026);
+    // The option is part of the calendar identity, so the cached default calendar is not reused.
+    expect(createCalendar({ includeCustomaryNational: true })).not.toBe(createCalendar());
+    expect(createCalendar({ includeCustomaryNational: true }).options).toEqual({
+      includeCustomaryNational: true,
+    });
+    expect(isBusinessDay(GOOD_FRIDAY_2026)).toBe(true);
   });
 
   it('merges the customary rule with a city rule into one entry per date', () => {

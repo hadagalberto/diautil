@@ -146,11 +146,13 @@ function calendarKey(options: CalendarOptions): string {
     .sort()
     .join(',');
   const city = options.city === undefined ? '' : (canonicalCapital(options.city) ?? options.city);
+  const customary = options.includeCustomaryNational === true ? 'customary' : '';
   return [
     options.calendar ?? 'civil',
     options.uf ?? '',
     city,
     include,
+    customary,
     weekends,
     extra,
     removed,
@@ -177,6 +179,9 @@ function resolveOptions(options: CalendarOptions): ResolvedCalendar {
       ...(options.uf === undefined ? {} : { uf: options.uf }),
       ...(options.city === undefined ? {} : { city: options.city }),
       ...(options.include === undefined ? {} : { include: options.include }),
+      ...(options.includeCustomaryNational === undefined
+        ? {}
+        : { includeCustomaryNational: options.includeCustomaryNational }),
       ...(options.timeZone === undefined ? {} : { timeZone: options.timeZone }),
     },
     timeZone,
@@ -260,6 +265,9 @@ class CalendarImpl implements Calendar {
       ...(source.uf === undefined ? {} : { uf: source.uf }),
       ...(city === undefined ? {} : { city }),
       ...(source.include === undefined ? {} : { include: [...source.include] }),
+      ...(source.includeCustomaryNational === undefined
+        ? {}
+        : { includeCustomaryNational: source.includeCustomaryNational }),
       ...(source.weekends === undefined ? {} : { weekends: [...this.resolved.weekendList] }),
       ...(source.extraHolidays === undefined ? {} : { extraHolidays: [...source.extraHolidays] }),
       ...(source.removeHolidays === undefined
