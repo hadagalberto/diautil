@@ -26,6 +26,9 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 
 ### Fixed
 
+- The business-day calendar honours `includeCustomaryNational`: with it, Good Friday is a
+  non-business day of the civil calendar too, and the CLI `--customarios` flag now affects `util`,
+  `soma`, `entre` and `quinto-dia-util` instead of being silently ignored.
 - The banking calendar closes on Corpus Christi and, before 2003, on Finados, as the ANBIMA and
   FEBRABAN lists do.
 - Santa Catarina 11/08 and 25/11 move to the following Sunday (Lei 13.408/2005).

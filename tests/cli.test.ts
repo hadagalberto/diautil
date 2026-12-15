@@ -290,6 +290,8 @@ describe('CLI (built binary)', () => {
     expect((JSON.parse(banking.stdout) as UtilResult).util).toBe(false);
     const civil = runCli(['util', '2026-04-03', '--json']);
     expect((JSON.parse(civil.stdout) as UtilResult).util).toBe(true);
+    const civilCustomary = runCli(['util', '2026-04-03', '--customarios', '--json']);
+    expect((JSON.parse(civilCustomary.stdout) as UtilResult).util).toBe(false);
   });
 });
 
