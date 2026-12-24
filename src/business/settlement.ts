@@ -17,7 +17,7 @@
 import type { PlainDate } from '../plain-date.js';
 import type { DateInput } from '../holidays/index.js';
 import { createCalendar } from './calendar.js';
-import type { Calendar, CalendarKind, CalendarOptions } from './types.js';
+import type { Calendar, CalendarOptions } from './types.js';
 
 /** Statutory basis used by `boletoDueDateAdjust`. */
 export const BOLETO_DUE_DATE_LAW = 'Lei nº 7.089, de 23 de março de 1983, art. 1º';
@@ -29,17 +29,8 @@ export const BOLETO_DUE_DATE_SOURCE = 'http://www.planalto.gov.br/ccivil_03/leis
 export const SETTLEMENT_SOURCE = 'https://portal.febraban.org.br/noticia/4072/pt-br';
 
 function settlementCalendar(options: CalendarOptions): Calendar {
-  const calendar: CalendarKind = options.calendar ?? 'bancario';
-  return createCalendar({
-    calendar,
-    ...(options.uf === undefined ? {} : { uf: options.uf }),
-    ...(options.city === undefined ? {} : { city: options.city }),
-    ...(options.include === undefined ? {} : { include: options.include }),
-    ...(options.weekends === undefined ? {} : { weekends: options.weekends }),
-    ...(options.extraHolidays === undefined ? {} : { extraHolidays: options.extraHolidays }),
-    ...(options.removeHolidays === undefined ? {} : { removeHolidays: options.removeHolidays }),
-    ...(options.timeZone === undefined ? {} : { timeZone: options.timeZone }),
-  });
+  // Spread every option, so that a new one can never be left out here.
+  return createCalendar({ ...options, calendar: options.calendar ?? 'bancario' });
 }
 
 /**
