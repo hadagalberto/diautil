@@ -443,14 +443,16 @@ class CalendarImpl implements Calendar {
     if (!Number.isInteger(n)) {
       throw new RangeError(`n must be an integer, got ${String(n)}`);
     }
+    const roll: string = options.roll ?? 'forward';
+    if (roll !== 'forward' && roll !== 'backward') {
+      throw new RangeError(`unknown roll: ${roll}`);
+    }
     const plain = toPlainDate(date, this.timeZone);
     if (n === 0) {
       if (this.isBusinessDay(plain)) {
         return plain;
       }
-      return (options.roll ?? 'forward') === 'forward'
-        ? this.nextBusinessDay(plain)
-        : this.previousBusinessDay(plain);
+      return roll === 'forward' ? this.nextBusinessDay(plain) : this.previousBusinessDay(plain);
     }
     const step: 1 | -1 = n > 0 ? 1 : -1;
     let remaining = Math.abs(n);

@@ -7,7 +7,7 @@
  * it with the version they were built for, so definitions made after a calendar
  * was created still take effect.
  */
-import { fromISO, isPlainDate, isValidYear, type PlainDate } from '../plain-date.js';
+import { fromISO, isPlainDate, isValidYear, plainDate, type PlainDate } from '../plain-date.js';
 import { canonicalCapital, cityKey, isUF, type UF } from './geo.js';
 import type { HolidayRule } from './types.js';
 
@@ -118,6 +118,10 @@ export function defineMunicipality(definition: MunicipalityDefinition): Municipa
     }
     if (typeof rule.source !== 'string' || !/^https?:\/\//.test(rule.source)) {
       throw new RangeError(`rule ${rule.id} needs an http(s) source URL`);
+    }
+    if (rule.kind === 'fixed') {
+      // Any leap year: 29/02 is a valid rule, 30/02 or month 13 is a mistake.
+      plainDate(2024, rule.month, rule.day);
     }
     return {
       ...rule,

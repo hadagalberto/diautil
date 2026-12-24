@@ -69,6 +69,7 @@ export interface HolidayOptions {
 export const HOLIDAY_DATA_MIN_YEAR = 1931;
 
 const DEFAULT_INCLUDE: readonly HolidayType[] = ['national', 'state', 'municipal'];
+const ALL_TYPES: readonly HolidayType[] = [...DEFAULT_INCLUDE, 'optional', 'election'];
 const yearCache = new Map<string, Holiday[]>();
 let yearCacheVersion = 0;
 
@@ -92,7 +93,13 @@ export function toPlainDate(input: DateInput, timeZone: string = DEFAULT_TIME_ZO
 }
 
 function includedTypes(options: HolidayOptions): ReadonlySet<HolidayType> {
-  return new Set<HolidayType>(options.include ?? DEFAULT_INCLUDE);
+  const types = new Set<HolidayType>(options.include ?? DEFAULT_INCLUDE);
+  for (const type of types) {
+    if (!ALL_TYPES.includes(type)) {
+      throw new RangeError(`unknown holiday type: ${type}`);
+    }
+  }
+  return types;
 }
 
 /** A resolved `city` option: a built-in capital or a registered municipality. */
