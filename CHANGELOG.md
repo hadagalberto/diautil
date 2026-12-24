@@ -26,6 +26,19 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 
 ### Fixed
 
+- National holidays of 1987–1990 are observed on Mondays where Lei 7.320/1985 required it (for
+  example 12/10/1988 on 10/10/1988), and the one-off national holidays 03/10/1966, 13/05/1988 and
+  03/10/1996 are included.
+- `boletoDueDateAdjust`, `settlementDate`, `settlementD1` and `settlementD2` honour
+  `includeCustomaryNational`.
+- `createCalendar` no longer returns the names and citations of an earlier calendar whose
+  `extraHolidays` had the same dates.
+- An unknown `include` type, an unknown `roll` and a weekday outside 0–6 throw `RangeError`. An
+  unknown `include` used to turn every holiday into a business day.
+- `defineHolidayOverride` replaces a built-in transfer of the same rule and year instead of adding a
+  second date.
+- A municipal rule on 29/02 is skipped in common years instead of making the whole year throw;
+  `defineMunicipality` rejects impossible dates.
 - The business-day calendar honours `includeCustomaryNational`: with it, Good Friday is a
   non-business day of the civil calendar too, and the CLI `--customarios` flag now affects `util`,
   `soma`, `entre` and `quinto-dia-util` instead of being silently ignored.

@@ -47,7 +47,9 @@ feriados começam em 1931** (`HOLIDAY_DATA_MIN_YEAR`), primeiro ano completo sob
 19.488/1930. Listas anteriores não são modeladas: `holidays()`, `isHoliday()` e todas as APIs de
 dias úteis lançam `RangeError` para anos antes de 1931. De 1931 a 1949 a lista nacional segue as
 normas federais da época (Decreto 19.488/1930, Decreto 22.647/1933, Lei 108/1935, Decreto-Lei
-486/1938); a Lei 662/1949 vale a partir da publicação, em 13/04/1949.
+486/1938); a Lei 662/1949 vale a partir da publicação, em 13/04/1949. Isso cobre as datas
+recorrentes: a maioria dos feriados nacionais avulsos decretados entre 1931 e 1948 não está incluída
+e aparece listada em [`docs/unverified.md`](docs/unverified.md).
 
 ```ts
 import { HOLIDAY_DATA_MIN_YEAR, holidays, toISO } from 'diautil';
@@ -166,6 +168,25 @@ import { holidays, isHoliday, toISO } from 'diautil';
 
 holidays(2026, { include: ['election'] }).map((h) => toISO(h.date)); // ['2026-10-04', '2026-10-25']
 isHoliday('2026-10-04'); // false — fora do calendário padrão
+```
+
+### Comemoração às segundas-feiras, 1985–1990
+
+A Lei 7.320/1985 antecipou para a segunda-feira os feriados nacionais que caíam de terça a sexta.
+Ficaram de fora 01/01, 07/09, 25/12 e a Sexta-feira Santa, os dias de eleição (Decreto 91.604/1985)
+e, desde 1986, o 1º de maio (Lei 7.466/1986). A Lei 8.087/1990 revogou a regra. A biblioteca observa
+Tiradentes em 20/04/1987, 18/04/1988 e 17/04/1989, e Nossa Senhora Aparecida em 10/10/1988,
+09/10/1989 e 08/10/1990. Feriados estaduais e municipais desses anos mantêm a data legal.
+
+Também entram três feriados nacionais avulsos: 03/10/1966 e 03/10/1996 (eleições em dia útil,
+Decretos 59.347/1966 e 2.012/1996) e 13/05/1988 (centenário da Abolição, Lei 7.658/1988).
+
+```ts
+import { holidayName, isHoliday } from 'diautil';
+
+isHoliday('1988-10-12'); // false — comemorado dois dias antes
+holidayName('1988-10-10'); // 'Dia de Nossa Senhora Aparecida'
+isHoliday('1988-05-13'); // true
 ```
 
 ### Transferências de um único ano

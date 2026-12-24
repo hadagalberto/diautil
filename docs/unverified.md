@@ -256,3 +256,57 @@ that none exists. Use `defineHolidayOverride` to record one.
 The `b3` calendar throws for years before 2022. The B3 holiday page read on 2026-12-03 lists no
 equity trading on 25/01/2021 and 09/07/2021 (São Paulo holidays), but trading on those dates from 2022. No official B3 list for 2020 or earlier was read, so the exchange's closures in those years
 are not modelled.
+
+## National holidays: verified but not shipped, and open points (2026-12-24)
+
+### One-off national holidays, 1931–1948
+
+These norms were read on the Câmara site. The dates are **confirmed**, but only 18/09/1946 is in the
+library: the others do not fit the 60 KB bundle budget (`tests/bundle-size.test.ts`). Pass them as
+`extraHolidays` when you need them.
+
+| Date                                                  | Norm                                                                                                                                                 |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 05/07 and 26/07/1931                                  | [Decreto 20.170/1931](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-20170-3-julho-1931-514676-publicacaooriginal-1-pe.html)          |
+| 24/10/1931                                            | [Decreto 20.539/1931](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-20539-21-outubro-1931-521861-publicacaooriginal-1-pe.html)       |
+| 22/01/1932                                            | [Decreto 20.668/1932](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-20668-20-janeiro-1932-559164-publicacaooriginal-81188-pe.html)   |
+| 02/06/1932                                            | [Decreto 21.438/1932](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-21438-24-maio-1932-500628-publicacaooriginal-1-pe.html)          |
+| 03/05/1933 (election)                                 | [Decreto 22.671/1933](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-22671-26-abril-1933-510401-publicacaooriginal-1-pe.html)         |
+| 19/03/1934                                            | [Decreto 23.941/1934](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-23941-1-marco-1934-513595-publicacaooriginal-1-pe.html)          |
+| 14/06/1935                                            | [Lei 64/1935](https://www2.camara.leg.br/legin/fed/lei/1930-1939/lei-64-13-junho-1935-557047-publicacaooriginal-77330-pl.html)                       |
+| 11/07/1936                                            | [Lei 221/1936](https://www2.camara.leg.br/legin/fed/lei/1930-1939/lei-221-10-julho-1936-556245-publicacaooriginal-75992-pl.html)                     |
+| 18/10/1936                                            | [Lei 276/1936](https://www2.camara.leg.br/legin/fed/lei/1930-1939/lei-276-17-outubro-1936-557278-publicacaooriginal-77628-pl.html)                   |
+| 04/12/1936                                            | [Decreto 1.229/1936](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-1229-3-dezembro-1936-459596-publicacaooriginal-1-pe.html)         |
+| 06/04/1938                                            | [Decreto-Lei 355/1938](https://www2.camara.leg.br/legin/fed/declei/1930-1939/decreto-lei-355-25-marco-1938-350760-publicacaooriginal-1-pe.html)      |
+| 21/07/1938                                            | [Decreto-Lei 569/1938](https://www2.camara.leg.br/legin/fed/declei/1930-1939/decreto-lei-569-20-julho-1938-365290-publicacaooriginal-1-pe.html)      |
+| 10/11/1938                                            | [Decreto-Lei 830/1938](https://www2.camara.leg.br/legin/fed/declei/1930-1939/decreto-lei-830-4-novembro-1938-350297-publicacaooriginal-1-pe.html)    |
+| 01/09 to 04/09/1939 (administrative offices excepted) | [Decreto-Lei 1.558/1939](https://www2.camara.leg.br/legin/fed/declei/1930-1939/decreto-lei-1558-1-setembro-1939-411478-publicacaooriginal-1-pe.html) |
+| 14/04/1940                                            | [Decreto 5.524/1940](https://www2.camara.leg.br/legin/fed/decret/1940-1949/decreto-5524-12-abril-1940-344807-publicacaooriginal-1-pe.html)           |
+| 08/05/1945                                            | [Decreto-Lei 7.532/1945](https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-7532-7-maio-1945-416458-publicacaooriginal-1-pe.html)     |
+| 18/07/1945                                            | [Decreto 19.220/1945](https://www2.camara.leg.br/legin/fed/decret/1940-1949/decreto-19220-18-julho-1945-469602-publicacaooriginal-1-pe.html)         |
+| 15/08/1945                                            | [Decreto-Lei 7.869/1945](https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-7869-15-agosto-1945-378701-publicacaooriginal-1-pe.html)  |
+| 31/01/1946                                            | [Decreto 20.544/1946](https://www2.camara.leg.br/legin/fed/decret/1940-1949/decreto-20544-30-janeiro-1946-331384-publicacaooriginal-1-pe.html)       |
+| 08/05/1946                                            | [Decreto-Lei 9.243/1946](https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-9243-7-maio-1946-417133-publicacaooriginal-1-pe.html)     |
+| 29/07/1946                                            | [Decreto-Lei 9.488/1946](https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-9488-19-julho-1946-417566-publicacaooriginal-1-pe.html)   |
+| 29/10/1948                                            | [Lei 456/1948](https://www2.camara.leg.br/legin/fed/lei/1940-1949/lei-456-28-outubro-1948-366864-publicacaooriginal-1-pl.html)                       |
+
+Decreto 22.233/1932 also made the day of Santos Dumont's burial a holiday, without giving its date.
+The list comes from a search for "feriado nacional" in the Câmara legislation database, so it may
+miss a norm worded differently.
+
+### Lei 7.320/1985 (Monday observance)
+
+- **15/11/1985** (Friday) stays on its own date. Lei 7.332/1985 set mayoral elections for that day in
+  the capitals and some other municipalities, and Decreto 91.604/1985, art. 2º keeps the holiday in
+  place where there is an election. Elsewhere the text points to Monday 11/11/1985, which a single
+  national calendar cannot express.
+- **State and municipal holidays** are not moved. The law says "os feriados" without limiting itself
+  to national ones, but no official source on how states and cities applied it was found.
+- **Banking calendar**: Corpus Christi 1986–1988 and Finados 1985–1990 stay on their own dates. No
+  bank calendar of the time was found.
+
+### Weekday elections before 1998
+
+Lei 1.266/1950 and Lei 4.737/1965, art. 380 made general election days national holidays. Only
+03/10/1966 and 03/10/1996, which have their own decree, are included. Others, such as 03/10/1990 and
+03/10/1994, still need their dates and scope checked.
