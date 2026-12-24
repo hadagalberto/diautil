@@ -303,10 +303,18 @@ miss a norm worded differently.
 - **State and municipal holidays** are not moved. The law says "os feriados" without limiting itself
   to national ones, but no official source on how states and cities applied it was found.
 - **Banking calendar**: Corpus Christi 1986–1988 and Finados 1985–1990 stay on their own dates. No
-  bank calendar of the time was found.
+  bank calendar of the time was found, but the Banco Central daily dollar rate
+  ([SGS series 1](https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=01/01/1985&dataFinal=31/12/1990))
+  suggests that banks followed the Monday rule in some years: there is no rate on 26/05/1986,
+  30/05/1988 and 31/10/1988, and there is one on Corpus Christi 1985–1988 and on 02/11/1988.
+- **Cross-check of the six dates that are moved**: the same series has no rate on any of the six
+  Mondays and has one on each of the six legal dates. It also has a rate on 11/11/1985 and none on
+  15/11/1985.
 
 ### Weekday elections before 1998
 
 Lei 1.266/1950 and Lei 4.737/1965, art. 380 made general election days national holidays. Only
 03/10/1966 and 03/10/1996, which have their own decree, are included. Others, such as 03/10/1990 and
-03/10/1994, still need their dates and scope checked.
+03/10/1994, still need their dates and scope checked. The Banco Central series above has no rate on
+those two days, so banks were probably closed: the banking calendar of 1990 and 1994 may be wrong
+there.
