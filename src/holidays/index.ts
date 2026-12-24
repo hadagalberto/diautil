@@ -26,12 +26,7 @@ import { canonicalCapital, isUF, ufOfCapital, type UF } from './geo.js';
 import { municipalRulesByCapital } from './municipal.js';
 import { customaryNationalRules, electionRules, nationalRules } from './national.js';
 import { builtInOverrides } from './overrides.js';
-import {
-  definitionsVersion,
-  findMunicipality,
-  userHolidayOverrides,
-  type ResolvedOverride,
-} from './registry.js';
+import { definitionsVersion, findMunicipality, userHolidayOverrides } from './registry.js';
 import { evaluateRule, evaluateRules } from './rules.js';
 import { stateRulesByUF } from './state.js';
 import type { Holiday, HolidayRule, HolidayType, Locale } from './types.js';
@@ -171,12 +166,11 @@ function applyOverrides(
   year: number,
 ): Holiday[] {
   const byId = new Map(rules.map((rule) => [rule.id, rule]));
-  const overrides: ResolvedOverride[] = [...builtInOverrides, ...userHolidayOverrides()].filter(
-    (override) => byId.has(override.ruleId),
-  );
-  if (overrides.length === 0) {
-    return [...evaluated];
-  }
+  const user = userHolidayOverrides();
+  // A caller's override replaces the built-in one for the same rule and year.
+  const overrides = builtInOverrides
+    .filter((item) => !user.some((own) => own.ruleId === item.ruleId && own.year === item.year))
+    .concat(user);
   const movedAway = new Set(
     overrides.filter((override) => override.year === year).map((override) => override.ruleId),
   );
