@@ -138,7 +138,8 @@ function calendarKey(options: CalendarOptions): string {
   const weekends = [...(options.weekends ?? DEFAULT_WEEKENDS)].sort((a, b) => a - b).join(',');
   const timeZone = options.timeZone ?? DEFAULT_TIME_ZONE;
   const extra = (options.extraHolidays ?? [])
-    .map((entry) => toISO(customHoliday(entry, timeZone).date))
+    // The whole entry, not just its date: names and citations are part of the output.
+    .map((entry) => JSON.stringify(customHoliday(entry, timeZone)))
     .sort()
     .join(',');
   const removed = (options.removeHolidays ?? [])
@@ -442,14 +443,16 @@ class CalendarImpl implements Calendar {
     if (!Number.isInteger(n)) {
       throw new RangeError(`n must be an integer, got ${String(n)}`);
     }
+    const roll: string = options.roll ?? 'forward';
+    if (roll !== 'forward' && roll !== 'backward') {
+      throw new RangeError(`unknown roll: ${roll}`);
+    }
     const plain = toPlainDate(date, this.timeZone);
     if (n === 0) {
       if (this.isBusinessDay(plain)) {
         return plain;
       }
-      return (options.roll ?? 'forward') === 'forward'
-        ? this.nextBusinessDay(plain)
-        : this.previousBusinessDay(plain);
+      return roll === 'forward' ? this.nextBusinessDay(plain) : this.previousBusinessDay(plain);
     }
     const step: 1 | -1 = n > 0 ? 1 : -1;
     let remaining = Math.abs(n);

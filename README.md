@@ -47,7 +47,9 @@ starts in 1931** (`HOLIDAY_DATA_MIN_YEAR`), the first full year under Decreto n�
 Earlier holiday lists are not modelled, so `holidays()`, `isHoliday()` and every business-day API
 throw `RangeError` for a year before 1931. From 1931 to 1949 the national list follows the
 federal norms then in force (Decreto 19.488/1930, Decreto 22.647/1933, Lei 108/1935,
-Decreto-Lei 486/1938); Lei 662/1949 applies from its publication on 13/04/1949.
+Decreto-Lei 486/1938); Lei 662/1949 applies from its publication on 13/04/1949. That covers the
+recurring dates: most one-off national holidays decreed between 1931 and 1948 are not included, and
+[`docs/unverified.md`](docs/unverified.md) lists them.
 
 ```ts
 import { HOLIDAY_DATA_MIN_YEAR, holidays, toISO } from 'diautil';
@@ -227,6 +229,25 @@ holidays(2026, { include: ['election'] }).map((h) => toISO(h.date)); // ['2026-1
 holidays(2025, { include: ['election'] }).length; // 0
 isHoliday('2026-10-04'); // false — not in the default calendar
 isHoliday('2026-10-04', { include: ['national', 'election'] }); // true
+```
+
+### Monday observance, 1985–1990
+
+Lei 7.320/1985 moved national holidays that fell from Tuesday to Friday to the Monday of that week.
+It excepted 01/01, 07/09, 25/12 and Good Friday; election days (Decreto 91.604/1985) and, from 1986,
+01/05 (Lei 7.466/1986) also stayed put. Lei 8.087/1990 revoked it. The library observes Tiradentes
+on 20/04/1987, 18/04/1988 and 17/04/1989, and Nossa Senhora Aparecida on 10/10/1988, 09/10/1989 and
+08/10/1990. State and municipal holidays of those years keep their legal date.
+
+Three one-off national holidays are also included: 03/10/1966 and 03/10/1996 (weekday elections,
+Decretos 59.347/1966 and 2.012/1996) and 13/05/1988 (centenary of the Abolition, Lei 7.658/1988).
+
+```ts
+import { holidayName, isHoliday } from 'diautil';
+
+isHoliday('1988-10-12'); // false — observed two days earlier
+holidayName('1988-10-10'); // 'Dia de Nossa Senhora Aparecida'
+isHoliday('1988-05-13'); // true
 ```
 
 ### One-off transfers

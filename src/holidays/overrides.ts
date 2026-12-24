@@ -2,7 +2,7 @@
  * One-year legal transfers of a holiday (plan item P2-11).
  *
  * Each entry moves a single occurrence of a rule to another date, by a norm
- * whose text was read on an official site (2026-12-03). In that year the rule's
+ * whose text was read on an official site (2026-12-03, or the date given below). In that year the rule's
  * own date is not a holiday; the new date is. Candidates found only in
  * secondary sources are listed in docs/unverified.md instead.
  */
@@ -13,7 +13,40 @@ import type { ResolvedOverride } from './registry.js';
 const EC_107_ELECTION_LAW =
   'Emenda Constitucional nº 107, de 2 de julho de 2020, art. 1º; Lei nº 4.737/1965, art. 380';
 
+/*
+ * Monday observance of national holidays, 1985–1990 (texts read on 2026-12-24).
+ *
+ * - Lei nº 7.320, de 11/06/1985 (DOU 12/06/1985), art. 1º: "Serão comemorados por antecipação,
+ *   nas segundas-feiras, os feriados que caírem nos demais dias da semana", except Saturdays,
+ *   Sundays, 1º/01, 7/09, 25/12 and Good Friday (and Corpus Christi since Lei nº 7.765/1989).
+ * - Decreto nº 91.604/1985, art. 2º: not when the holiday is an election day. So 15/11/1988
+ *   (Lei nº 7.664/1988) and 15/11/1989 (Lei nº 7.773/1989) stay on their own date.
+ * - Lei nº 7.466, de 23/04/1986, art. 1º: 1º/05 is observed on its own date.
+ * - Lei nº 8.087, de 29/10/1990 (DOU 30/10/1990) revoked Lei nº 7.320.
+ *
+ * That leaves the six occurrences below; every other one fell on a Saturday, Sunday or Monday.
+ * 15/11/1985 is discussed in docs/unverified.md.
+ */
+function anticipated(ruleId: string, year: number, month: number, day: number): ResolvedOverride {
+  return {
+    ruleId,
+    year,
+    date: plainDate(year, month, day),
+    law: 'Lei nº 7.320, de 11 de junho de 1985, art. 1º (revogada pela Lei nº 8.087/1990)',
+    source: 'https://legis.senado.leg.br/norma/549196/publicacao/15715636',
+    note: 'Comemoração antecipada para a segunda-feira.',
+  };
+}
+
+const EC_107_SOURCE = 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc107.htm';
+
 export const builtInOverrides: readonly ResolvedOverride[] = [
+  /* @__PURE__ */ anticipated('tiradentes', 1987, 4, 20),
+  /* @__PURE__ */ anticipated('tiradentes', 1988, 4, 18),
+  /* @__PURE__ */ anticipated('tiradentes', 1989, 4, 17),
+  /* @__PURE__ */ anticipated('our-lady-of-apparecida', 1988, 10, 10),
+  /* @__PURE__ */ anticipated('our-lady-of-apparecida', 1989, 10, 9),
+  /* @__PURE__ */ anticipated('our-lady-of-apparecida', 1990, 10, 8),
   {
     // Lei nº 17.264, de 22/05/2020, art. 1º: o feriado civil de 9 de julho "será
     // comemorado, excepcionalmente no exercício de 2020, em 25 de maio desse ano".
@@ -63,7 +96,7 @@ export const builtInOverrides: readonly ResolvedOverride[] = [
     year: 2020,
     date: /* @__PURE__ */ plainDate(2020, 11, 15),
     law: EC_107_ELECTION_LAW,
-    source: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc107.htm',
+    source: EC_107_SOURCE,
     note: 'Eleições municipais de 2020 adiadas pela pandemia de Covid-19.',
   },
   {
@@ -71,7 +104,7 @@ export const builtInOverrides: readonly ResolvedOverride[] = [
     year: 2020,
     date: /* @__PURE__ */ plainDate(2020, 11, 29),
     law: EC_107_ELECTION_LAW,
-    source: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc107.htm',
+    source: EC_107_SOURCE,
     note: 'Segundo turno de 2020 adiado pela pandemia; só houve votação nos municípios em que foi necessário.',
   },
 ];

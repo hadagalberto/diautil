@@ -7,6 +7,7 @@ import {
   addDays,
   compareDates,
   dayOfWeek,
+  isValidPlainDate,
   isValidYear,
   nthWeekdayOfMonth,
   plainDate,
@@ -84,6 +85,10 @@ function canonicalRuleDate(rule: HolidayRule, year: number): PlainDate {
 /** Evaluate a single rule for a year, or `undefined` when it is not in force. */
 export function evaluateRule(rule: HolidayRule, year: number): Holiday | undefined {
   if (!ruleAppliesToYear(rule, year)) {
+    return undefined;
+  }
+  // 29/02 simply does not occur in a common year.
+  if (rule.kind === 'fixed' && !isValidPlainDate(year, rule.month, rule.day)) {
     return undefined;
   }
   const date = resolveRuleDate(rule, year);

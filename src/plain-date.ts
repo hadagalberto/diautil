@@ -335,6 +335,9 @@ export function nthWeekdayOfMonth(
   if (!Number.isInteger(nth) || nth === 0 || Math.abs(nth) > 5) {
     throw new RangeError(`nth must be an integer between -5 and 5 excluding 0, got ${nth}`);
   }
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) {
+    throw new RangeError(`weekday must be an integer between 0 and 6, got ${String(weekday)}`);
+  }
   const lastDay = daysInMonth(year, month);
   if (nth > 0) {
     const firstWeekday = dayOfWeek(plainDate(year, month, 1));

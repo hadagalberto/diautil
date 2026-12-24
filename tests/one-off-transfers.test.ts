@@ -113,6 +113,18 @@ describe('public override API (mechanics only)', () => {
     expect(moved?.note).toContain('10/08/2027');
   });
 
+  it('replaces a built-in transfer of the same rule and year', () => {
+    defineHolidayOverride({
+      ruleId: 'sp-revolucao-constitucionalista',
+      year: 2020,
+      date: '2020-08-14',
+      law: 'Decreto de teste',
+      source: 'https://example.invalid/decreto',
+    });
+    const dates = holidays(2020, { uf: 'SP', include: ['state'] }).map((h) => toISO(h.date));
+    expect(dates).toEqual(['2020-08-14']);
+  });
+
   it('rejects a duplicate or invalid override', () => {
     const base = {
       ruleId: 'x-rule',

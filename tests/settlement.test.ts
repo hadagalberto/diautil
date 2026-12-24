@@ -4,6 +4,7 @@ import {
   BOLETO_DUE_DATE_SOURCE,
   SETTLEMENT_SOURCE,
   boletoDueDateAdjust,
+  isBusinessDay,
   settlementD1,
   settlementD2,
   settlementDate,
@@ -51,5 +52,16 @@ describe('settlement helpers', () => {
   it('rejects negative or non-integer offsets', () => {
     expect(() => settlementDate('2026-11-19', -1)).toThrow(RangeError);
     expect(() => settlementDate('2026-11-19', 1.5)).toThrow(RangeError);
+  });
+});
+
+describe('settlement options', () => {
+  it('honours includeCustomaryNational like the calendar does', () => {
+    // Good Friday 2026-04-03 is not a civil holiday unless the caller opts in.
+    const options = { calendar: 'civil', includeCustomaryNational: true } as const;
+    expect(isBusinessDay('2026-04-03', options)).toBe(false);
+    expect(toISO(boletoDueDateAdjust('2026-04-03', options))).toBe('2026-04-06');
+    expect(toISO(settlementDate('2026-04-02', 1, options))).toBe('2026-04-06');
+    expect(toISO(boletoDueDateAdjust('2026-04-03', { calendar: 'civil' }))).toBe('2026-04-03');
   });
 });
