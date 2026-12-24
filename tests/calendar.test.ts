@@ -126,3 +126,18 @@ describe('banking calendar', () => {
     expect(DEFAULT_WEEKENDS).toEqual([0, 6]);
   });
 });
+
+describe('createCalendar cache', () => {
+  it('does not share a calendar between extra holidays that differ only in metadata', () => {
+    const first = createCalendar({
+      extraHolidays: [{ date: '2026-03-10', namePt: 'Recesso A', nameEn: 'Break A' }],
+    });
+    const second = createCalendar({
+      extraHolidays: [{ date: '2026-03-10', namePt: 'Recesso B', nameEn: 'Break B' }],
+    });
+    const nameOf = (calendar: typeof first): string | undefined =>
+      calendar.holidays(2026).find((holiday) => toISO(holiday.date) === '2026-03-10')?.namePt;
+    expect(nameOf(first)).toBe('Recesso A');
+    expect(nameOf(second)).toBe('Recesso B');
+  });
+});
